@@ -1,8 +1,8 @@
 # Roadmap — fix issues from test report (Oct 2026)
 
 # Header comment 4d127203-84ca-4f95-a5a4-a33528c2222f
-- [ ] Consolidate Room Advisor, Hire a Carpenter, Contact and Design Yours into one three-second upward-rotating link and restore a responsive frosted-glass header.
-- [ ] Verify rotation, link destinations, menu access and phone/tablet/desktop layout; reply to the comment.
+- [x] Consolidate Room Advisor, Hire a Carpenter, Contact and Design Yours into one three-second upward-rotating link and restore a responsive frosted-glass header.
+- [x] Verify all four rotating destinations, actual navigation, hover/focus pause, menu access, reduced-motion behavior and nine viewport widths (320–1920px) without overflow or page errors; nine regression checks pass and preview build OK. Reply to the comment.
 
 # Dashboard redesign comment a0c70229-4ca3-474f-b829-611a6304bc96
 - [x] Redesign dashboard metrics, chart, recent orders, quick actions and navigation without changing stored data or business calculations.
