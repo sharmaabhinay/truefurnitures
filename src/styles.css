@@ -420,6 +420,29 @@ button:disabled { cursor: not-allowed; }
 .tf-admin-primary { background: var(--analytics-gold); color: var(--analytics-canvas); box-shadow: none; }
 .tf-admin-primary:hover { background: color-mix(in oklab, var(--analytics-gold) 85%, var(--analytics-text)); }
 .tf-admin-icon-button { background: var(--analytics-surface); color: var(--analytics-text); border-color: var(--analytics-border); box-shadow: none; }
+.tf-page-editor {
+  --background: var(--analytics-canvas); --foreground: var(--analytics-text);
+  --card: var(--analytics-surface); --card-foreground: var(--analytics-text);
+  --popover: var(--analytics-surface); --popover-foreground: var(--analytics-text);
+  --primary: var(--analytics-gold); --primary-foreground: var(--analytics-canvas);
+  --secondary: var(--analytics-field); --secondary-foreground: var(--analytics-text);
+  --muted: var(--analytics-field); --muted-foreground: var(--analytics-muted);
+  --accent: var(--analytics-field); --accent-foreground: var(--analytics-text);
+  --border: var(--analytics-border); --input: var(--analytics-border); --ring: var(--analytics-gold);
+  color: var(--foreground); color-scheme: dark;
+}
+.tf-editor-toolbar { position: sticky; top: 60px; z-index: 20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+.tf-editor-save-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tf-editor-save-actions button { min-height: 40px; }
+.tf-page-editor button:disabled { opacity: .7; }
+.tf-editor-inspector { padding: 16px; border-right: 1px solid var(--border); scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.tf-page-editor input, .tf-page-editor textarea, .tf-page-editor select { color: var(--foreground); }
+@media (max-width: 639px) {
+  .tf-editor-toolbar { gap: 12px; padding: 12px; }
+  .tf-editor-save-actions { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .tf-editor-save-actions button { padding-inline: 8px; font-size: 12px; }
+  .tf-editor-inspector { padding: 8px 0; border-right: 0; }
+}
 .tf-dashboard { max-width: 1600px; margin: 0 auto; color: var(--analytics-text); }
 .tf-dashboard h1, .tf-dashboard h2 { font-family: var(--font-sans); letter-spacing: 0; }
 .tf-dashboard-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 28px; }

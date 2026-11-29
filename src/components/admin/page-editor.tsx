@@ -3,10 +3,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, useSortable, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Plus, Save, Trash2, RotateCcw, Monitor, Tablet, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Plus, Trash2, Monitor, Tablet, Smartphone, PanelTop, Layers, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { PageEditorTabs } from "./page-editor-tabs";
+import { PageEditorToolbar } from "./page-editor-toolbar";
 import { COL, fsList, fsSet, where } from "@/lib/db/firestore";
 import { defaults, moveSection, normalizeLayout, SECTION_LABELS, type PageKind, type PageSection } from "@/lib/page-layout";
 import { fetchLayouts, layoutKey } from "@/components/page-sections";
@@ -27,7 +28,7 @@ export function PageEditor() {
     if (value !== "home" && value !== "product" && value !== "hero" && value !== "brand") return;
     if (value === tab || (dirty && !window.confirm("Discard unsaved changes?"))) return;
     setDirty(false); setTab(value);
-  }} className="min-w-0 space-y-5">
+  }} className="tf-page-editor min-w-0 space-y-4">
     <PageEditorTabs />
     <TabsContent value={tab} className="mt-0 min-w-0">
       {tab === "home" || tab === "product" ? <PageLayoutEditor key={tab} initialPage={tab} onDirtyChange={setDirty} /> : <SiteContentEditor key={tab} section={tab} onDirtyChange={setDirty} />}
@@ -39,10 +40,10 @@ function SectionRow({ section, selected, onSelect, onMove, onToggle, onRemove, f
   section: PageSection; selected: boolean; onSelect: () => void; onMove: (direction: number) => void; onToggle: () => void; onRemove: () => void; first: boolean; last: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: section.id });
-  return <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`flex items-center gap-1 border rounded-md p-2 bg-card ${selected ? "border-primary" : "border-border"} ${isDragging ? "opacity-60 z-10" : ""}`}>
+  return <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`grid grid-cols-[36px_minmax(0,1fr)] items-center gap-1 border rounded-md p-2 bg-card text-card-foreground ${selected ? "border-primary" : "border-border"} ${isDragging ? "opacity-60 z-10" : ""}`}>
     <Button variant="ghost" size="icon" className="touch-none shrink-0" title="Drag section" aria-label={`Drag ${SECTION_LABELS[section.type]}`} {...attributes} {...listeners}><GripVertical /></Button>
-    <Button variant="ghost" onClick={onSelect} className="flex-1 justify-start min-w-0 h-auto py-2 whitespace-normal text-left"><span className={!section.enabled ? "opacity-50" : ""}>{section.title || SECTION_LABELS[section.type]}</span></Button>
-    <div className="flex shrink-0">
+    <Button variant="ghost" onClick={onSelect} aria-pressed={selected} className="justify-start min-w-0 h-auto py-2 px-2 whitespace-normal text-left"><span className={`break-words ${!section.enabled ? "text-muted-foreground" : ""}`}>{section.title || SECTION_LABELS[section.type]}</span></Button>
+    <div className="col-span-2 flex items-center justify-end gap-1 border-t border-border pt-1">
       <Button variant="ghost" size="icon" disabled={first} title="Move up" aria-label={`Move ${SECTION_LABELS[section.type]} up`} onClick={() => onMove(-1)}><ArrowUp /></Button>
       <Button variant="ghost" size="icon" disabled={last} title="Move down" aria-label={`Move ${SECTION_LABELS[section.type]} down`} onClick={() => onMove(1)}><ArrowDown /></Button>
       <Button variant="ghost" size="icon" title={section.enabled ? "Hide section" : "Show section"} aria-label={`${section.enabled ? "Hide" : "Show"} ${SECTION_LABELS[section.type]}`} onClick={onToggle}>{section.enabled ? <Eye /> : <EyeOff />}</Button>
@@ -120,22 +121,17 @@ function PageLayoutEditor({ initialPage, onDirtyChange }: { initialPage: PageKin
   if (!isAdmin) return <p className="text-muted-foreground">Only an Owner can edit storefront pages.</p>;
   if (isPending) return <p>Loading page arrangements…</p>;
   if (error) return <div role="alert"><p>Page arrangements could not be loaded.</p><Button onClick={() => refetch()}>Retry</Button></div>;
-  return <div className="bg-background text-foreground rounded-md p-4 sm:p-6 space-y-6">
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div><h2 className="text-xl font-semibold">Page editor</h2><p className="text-sm text-muted-foreground">{dirty ? "Unsaved changes" : "Saved arrangement"} · Product layout applies to all sofas</p></div>
-      <div className="flex gap-2">
-        <Button variant="outline" onClick={() => { if (!dirty || window.confirm("Discard unsaved changes?")) { setDirty(false); setRows(normalizeLayout(data?.[page], page)); setNavigation(normalizeNavigation(data?.navigation)); setHeaderCta(normalizeHeaderCta(data?.headerCta)); } }} disabled={!dirty || saving}><RotateCcw />Discard</Button>
-        <Button onClick={save} disabled={!dirty || saving || uploading}><Save />{saving ? "Saving…" : "Save changes"}</Button>
-      </div>
-    </div>
-    <div className="flex flex-wrap items-center gap-3">
-      <label className="text-sm">Page <select aria-label="Page to edit" value={page} onChange={e => switchPage(e.target.value as PageKind)} className="ml-2 border border-input rounded-md bg-background p-2"><option value="home">Home page</option><option value="product">Product pages</option></select></label>
+  return <div className="text-foreground space-y-4">
+    <PageEditorToolbar title="Page editor" dirty={dirty} saving={saving} uploading={uploading} onSave={save} onDiscard={() => { if (!dirty || window.confirm("Discard unsaved changes?")) { setDirty(false); setRows(normalizeLayout(data?.[page], page)); setNavigation(normalizeNavigation(data?.navigation)); setHeaderCta(normalizeHeaderCta(data?.headerCta)); } }} />
+    <div className="flex flex-wrap items-center gap-3 border-b border-border pb-4">
+      <label className="flex items-center gap-2 text-sm min-w-0">Page <select aria-label="Page to edit" value={page} onChange={e => switchPage(e.target.value as PageKind)} className="min-w-0 border border-input rounded-md bg-background p-2"><option value="home">Home page</option><option value="product">Product pages</option></select></label>
       {page === "product" && <select aria-label="Product to preview" value={previewSlug ?? ""} onChange={e => setProductSlug(e.target.value)} className="border border-input rounded-md bg-background p-2 max-w-full">{products.map(p => <option key={p.id} value={p.slug}>{p.name}</option>)}</select>}
-      <Button variant="ghost" onClick={() => { if (window.confirm("Restore default sections? Save changes to apply.")) change(defaults(page)); }}>Restore default sections</Button>
+      <Button variant="outline" className="h-auto whitespace-normal text-left" onClick={() => { if (window.confirm("Restore default sections? Save changes to apply.")) change(defaults(page)); }}><RotateCcw />Restore defaults</Button>
     </div>
-    <div className="grid xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] gap-6">
-      <div className="space-y-4 min-w-0 xl:max-h-[850px] xl:overflow-y-auto xl:pr-2">
-        <Button variant={editingHeader ? "secondary" : "outline"} className="w-full justify-start" onClick={() => { setEditingHeader(true); setSelected(null); frame.current?.contentWindow?.postMessage({ kind: "tf-editor-highlight", node: "header" }, window.location.origin); }}>Header & navigation</Button>
+    <div className="grid xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-5">
+      <div className="tf-editor-inspector space-y-4 min-w-0 xl:max-h-[850px] xl:overflow-y-auto">
+        <h3 className="flex items-center gap-2 text-sm font-semibold"><Layers className="size-4 text-primary" />Page sections</h3>
+        <Button variant={editingHeader ? "secondary" : "outline"} className="w-full justify-start" onClick={() => { setEditingHeader(true); setSelected(null); frame.current?.contentWindow?.postMessage({ kind: "tf-editor-highlight", node: "header" }, window.location.origin); }}><PanelTop />Header & navigation</Button>
         {editingHeader && <div className="space-y-4 border-b border-border pb-5">
           <h3 className="font-semibold">Header & navigation</h3>
           {navigation.map((item, index) => <div key={item.id} className="space-y-2 border-b border-border pb-3">
@@ -148,7 +144,7 @@ function PageLayoutEditor({ initialPage, onDirtyChange }: { initialPage: PageKin
               <Button size="icon" variant="ghost" title="Remove link" aria-label={`Remove navigation ${index + 1}`} onClick={() => { setNavigation(navigation.filter(n => n.id !== item.id)); setDirty(true); }}><Trash2 /></Button>
             </div>
           </div>)}
-          <Button variant="outline" disabled={navigation.length >= 12} onClick={() => { setNavigation([...navigation, { id: crypto.randomUUID(), label: "Track order", url: "/track-order", enabled: true }]); setDirty(true); }}><Plus />Add navigation link</Button>
+          <Button variant="outline" className="w-full h-auto min-h-9 whitespace-normal" disabled={navigation.length >= 12} onClick={() => { setNavigation([...navigation, { id: crypto.randomUUID(), label: "Track order", url: "/track-order", enabled: true }]); setDirty(true); }}><Plus />Add navigation link</Button>
           <EditorField label="Header button text" value={headerCta.label} onChange={label => { setHeaderCta({ ...headerCta, label }); setDirty(true); }} />
           <EditorField label="Header button link" value={headerCta.url} onChange={url => { setHeaderCta({ ...headerCta, url }); setDirty(true); }} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={headerCta.enabled} onChange={e => { setHeaderCta({ ...headerCta, enabled: e.target.checked }); setDirty(true); }} />Show header button</label>
@@ -157,7 +153,7 @@ function PageLayoutEditor({ initialPage, onDirtyChange }: { initialPage: PageKin
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active: a, over }) => { if (over) change(moveSection(rows, String(a.id), String(over.id))); }}>
           <SortableContext items={rows.map(s => s.id)} strategy={verticalListSortingStrategy}><ol className="space-y-2">{rows.map((s, i) => <SectionRow key={s.id} section={s} selected={selected === s.id} first={i === 0} last={i === rows.length - 1} onSelect={() => { setSelected(s.id); setImage(null); setEditingHeader(false); frame.current?.contentWindow?.postMessage({ kind: "tf-editor-highlight", sectionId: s.id }, window.location.origin); }} onMove={d => { const target = rows[i + d]; if (target) change(moveSection(rows, s.id, target.id)); }} onToggle={() => change(rows.map(r => r.id === s.id ? { ...r, enabled: !r.enabled } : r))} onRemove={() => { if (window.confirm("Remove this section from the page?")) change(rows.filter(r => r.id !== s.id)); }} />)}</ol></SortableContext>
         </DndContext>
-        <div className="flex gap-2"><select aria-label="Section type" className="min-w-0 flex-1 border border-input rounded-md p-2 bg-background" value={addType} onChange={e => setAddType(e.target.value)}>{available.map(t => <option key={t} value={t}>{SECTION_LABELS[t]}</option>)}</select><Button onClick={() => { const id = crypto.randomUUID(); change([...rows, { id, type: addType, enabled: true }]); setSelected(id); }}><Plus />Add section</Button></div>
+        <div className="grid gap-2 border-t border-border pt-4"><select aria-label="Section type" className="min-w-0 w-full border border-input rounded-md p-2 bg-background" value={addType} onChange={e => setAddType(e.target.value)}>{available.map(t => <option key={t} value={t}>{SECTION_LABELS[t]}</option>)}</select><Button onClick={() => { const id = crypto.randomUUID(); change([...rows, { id, type: addType, enabled: true }]); setSelected(id); setEditingHeader(false); }}><Plus />Add section</Button></div>
         <AiTool task="design" label="Design with AI" facts={JSON.stringify({ page, sections: rows, navigation, headerCta, allowedTypes: available })} onApply={raw => { try { const proposal = parsePageDesignProposal(raw, page); if (!window.confirm(`${proposal.summary}\nApply this proposal to your unsaved preview?`)) return; if (proposal.sections) setRows(proposal.sections); if (proposal.navigation) setNavigation(proposal.navigation); if (proposal.headerCta) setHeaderCta(proposal.headerCta); setDirty(true); } catch (error) { toast.error(error instanceof Error ? error.message : "The proposal could not be applied"); } }} />
       </div>
       <div className="min-w-0"><div className="flex items-center justify-between gap-2 mb-3"><h3 className="text-sm font-semibold">Live preview</h3><div className="flex gap-1" role="group" aria-label="Preview screen size">{([{ id: "desktop", Icon: Monitor }, { id: "tablet", Icon: Tablet }, { id: "mobile", Icon: Smartphone }] as const).map(({ id, Icon }) => <Button key={id} size="icon" variant={screen === id ? "secondary" : "ghost"} aria-label={`${id} preview`} title={`${id} preview`} aria-pressed={screen === id} onClick={() => setScreen(id)}><Icon /></Button>)}</div></div><div className="overflow-x-auto bg-muted/30">{source ? <iframe key={source} ref={frame} src={source} title="Storefront page preview" onLoad={sendPreview} className={`block mx-auto h-[850px] border border-border rounded-md bg-background ${screen === "mobile" ? "w-[375px] max-w-full" : screen === "tablet" ? "w-[768px] max-w-full" : "w-full"}`} /> : <p className="text-muted-foreground">No published sofas available to preview.</p>}</div></div>

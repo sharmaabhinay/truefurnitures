@@ -9,6 +9,7 @@ import { brandQueryKey, fetchBrand, DEFAULT_BRAND, FEATURE_LABELS, type BrandSet
 import { toast } from "sonner";
 import { VideoInput } from "@/components/admin/video-input";
 import { isDirectVideo } from "@/lib/video-media";
+import { PageEditorToolbar } from "./page-editor-toolbar";
 
 function Card({ children }: { children: React.ReactNode }) { return <section className="space-y-4">{children}</section>; }
 function CardTitle({ children }: { children: React.ReactNode; right?: React.ReactNode }) { return <h2 className="text-xl font-semibold">{children}</h2>; }
@@ -23,10 +24,11 @@ export function SiteContentEditor({ section, onDirtyChange }: { section: "hero" 
   const [brandLoaded, setBrandLoaded] = useState(false);
   const [savingBrand, setSavingBrand] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [dirty, setDirty] = useState(false);
   useEffect(() => {
     if (brandRow && !brandLoaded) { setBrand(brandRow); setBrandLoaded(true); }
   }, [brandRow, brandLoaded]);
-  const brandPatch = <K extends keyof BrandSettings>(k: K, v: BrandSettings[K]) => { onDirtyChange?.(true); setBrand((p) => ({ ...p, [k]: v })); };
+  const brandPatch = <K extends keyof BrandSettings>(k: K, v: BrandSettings[K]) => { setDirty(true); onDirtyChange?.(true); setBrand((p) => ({ ...p, [k]: v })); };
   const saveBrand = async () => {
     if ([brand.hero_video, brand.hero_video_tablet, brand.hero_video_mobile].some(v => v?.trim() && !isDirectVideo(v))) { toast.error("Use a direct HTTPS video link for the homepage."); return; }
     setSavingBrand(true);
@@ -69,12 +71,14 @@ export function SiteContentEditor({ section, onDirtyChange }: { section: "hero" 
     setSavingBrand(false);
     await qc.invalidateQueries({ queryKey: brandQueryKey });
     onDirtyChange?.(false);
+    setDirty(false);
     toast.success("Website details saved");
   };
 
   if (error) return <p role="alert">Website details could not be loaded.</p>;
   if (isPending || !brandLoaded) return <p>Loading website details…</p>;
-  return <div className="bg-background text-foreground p-4 sm:p-6 space-y-5 rounded-md">
+  return <div className="text-foreground space-y-5">
+      <PageEditorToolbar title={section === "hero" ? "Homepage content" : "Brand & store"} dirty={dirty} saving={savingBrand} uploading={uploadingVideo} onSave={saveBrand} />
       {section === "hero" && (
         <Card>
           <CardTitle right="Controls the storefront">Site CMS</CardTitle>
@@ -124,14 +128,6 @@ export function SiteContentEditor({ section, onDirtyChange }: { section: "hero" 
               </div>
             </div>
           </div>
-          <Button
-            onClick={saveBrand}
-            disabled={savingBrand || uploadingVideo}
-            className="mt-6 rounded-md px-6 py-2.5 text-[13px] font-semibold disabled:opacity-60"
-           
-          >
-            {savingBrand ? "Saving…" : "Save homepage"}
-          </Button>
         </Card>
       )}
 
@@ -234,14 +230,6 @@ export function SiteContentEditor({ section, onDirtyChange }: { section: "hero" 
               </Field>
             </div>
           </div>
-          <Button
-            onClick={saveBrand}
-            disabled={savingBrand || uploadingVideo}
-            className="mt-6 rounded-md px-6 py-2.5 text-[13px] font-semibold disabled:opacity-60"
-           
-          >
-            {savingBrand ? "Saving…" : "Save brand details"}
-          </Button>
         </Card>
       )}
 

@@ -105,6 +105,8 @@
 - [x] Verify gallery interactions, FAQs and timeline on desktop and mobile.
 
 # Admin page editor
+- [x] Redesign editor tabs, sticky save controls and section actions with a consistent high-contrast admin palette and wrapping phone layout.
+- [ ] Verify redesigned editor button visibility and interactions at phone, tablet and desktop sizes.
 - [x] Refine tab alignment and selected states for desktop and mobile.
 - [x] Verify the tab control on desktop/mobile and with keyboard navigation in an isolated presentation check; signed-in full editor was not retested.
 - [x] Add drag-and-drop home and product page editor with section controls and preview.
