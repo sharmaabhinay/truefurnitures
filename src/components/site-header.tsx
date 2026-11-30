@@ -11,8 +11,6 @@ import { Button } from "@/components/ui/button";
 import { isProductLive } from "@/lib/availability";
 import { useSiteNavigation } from "@/lib/use-site-navigation";
 import { EditorialLink } from "@/components/editorial-link";
-import { RotatingHeaderLink } from "@/components/rotating-header-link";
-import { splitHeaderNavigation } from "@/lib/site-navigation";
 
 type SearchItem = {
   slug: string;
@@ -90,7 +88,6 @@ export function SiteHeader() {
   const f = brand.features ?? DEFAULT_FEATURES;
   const { navigation, cta } = useSiteNavigation(f);
   const primaryNav = navigation.map(item => ({ to: item.url, label: item.label }));
-  const headerLinks = splitHeaderNavigation(navigation, cta, f);
   // The drawer groups everything into collapsible submenus so it never overflows.
   const drawerGroups = [
     {
@@ -153,19 +150,16 @@ export function SiteHeader() {
           {brand.announcement}
         </div>
       )}
-      <nav aria-label="Main navigation" data-editor-node="header" className="tf-site-header sticky top-0 z-50 backdrop-blur-xl backdrop-saturate-150">
-        <Link to="/" className="tf-header-brand font-display font-bold text-brand-dark hover:text-brand-accent transition-colors">
+      <nav aria-label="Main navigation" data-editor-node="header" className="sticky top-0 z-50 grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 md:gap-6 px-4 sm:px-6 md:px-10 py-4 md:py-5 bg-[color:var(--brand-cream)]/85 backdrop-blur-md border-b border-[color:var(--brand-dark)]/5">
+        <Link to="/" className="min-w-0 truncate font-display text-xl sm:text-2xl font-bold tracking-tight text-[color:var(--brand-dark)] hover:text-[color:var(--brand-accent)] transition-colors">
           {brand.brand_name}
         </Link>
-        <div className="tf-header-explore">
-          <div className="tf-header-primary">
-            {headerLinks.primary.slice(0, 3).map((n) => (
-              <EditorialLink key={n.id} href={n.url} className="text-brand-dark hover:text-brand-accent transition-colors">{n.label}</EditorialLink>
-            ))}
-          </div>
-          <RotatingHeaderLink items={headerLinks.rotating} />
+        <div className="tf-header-links hidden md:flex min-w-0 items-center justify-center gap-x-6 overflow-hidden text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--brand-dark)]">
+          {primaryNav.map((n) => (
+            <EditorialLink key={`${n.to}-${n.label}`} href={n.to} className="shrink-0 whitespace-nowrap hover:text-[color:var(--brand-accent)] transition-colors">{n.label}</EditorialLink>
+          ))}
         </div>
-        <div className="tf-header-actions flex items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <div ref={searchRef} className="relative hidden min-[1440px]:block">
             <div className="flex items-center border border-[color:var(--brand-dark)]/15 bg-white/70 focus-within:border-[color:var(--brand-dark)] transition-colors">
               <FiSearch className="ml-2.5 text-[color:var(--brand-dark)]/50 shrink-0" size={14} />
@@ -328,7 +322,7 @@ export function SiteHeader() {
               Sign in
             </Link>
           )}
-          {cta.enabled && cta.url !== "/design" && (
+          {cta.enabled && (cta.url !== "/design" || f.design3d) && (
           <EditorialLink href={cta.url} className="hidden sm:inline-block max-w-48 px-4 sm:px-6 py-2.5 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-widest hover:opacity-90 transition-colors break-words">
             {cta.label}
           </EditorialLink>

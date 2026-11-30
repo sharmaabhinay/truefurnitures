@@ -216,6 +216,12 @@
   .tf-header-explore { gap: 28px; }
 }
 @supports not (backdrop-filter: blur(4px)) { .tf-site-header { background: var(--brand-cream); } }
+/* Top navigation shows more links as the screen gets wider; the rest stay in the menu. */
+.tf-header-links > a:nth-child(n+2) { display: none; }
+@media (min-width: 900px) { .tf-header-links > a:nth-child(2) { display: inline; } }
+@media (min-width: 1024px) { .tf-header-links > a:nth-child(3) { display: inline; } }
+@media (min-width: 1280px) { .tf-header-links > a:nth-child(4) { display: inline; } }
+@media (min-width: 1536px) { .tf-header-links > a:nth-child(n+5) { display: inline; } }
 @media (prefers-reduced-motion: reduce) { .tf-header-label-in, .tf-header-label-out { animation: none; } .tf-header-label-out { display: none; } }
 @keyframes tf-fade-up {
   0% { opacity: 0; transform: translateY(16px); }
