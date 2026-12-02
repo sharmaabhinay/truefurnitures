@@ -18,6 +18,7 @@ import { EditorField, SectionInspector } from "./section-inspector";
 import { normalizeNavigation, normalizeHeaderCta, type NavigationItem, type HeaderCta } from "@/lib/site-navigation";
 import { AiTool } from "@/components/ai-tool";
 import { parsePageDesignProposal } from "@/lib/page-design-ai";
+import { validatePageEditorDraft } from "@/lib/page-editor-draft";
 
 export function PageEditor() {
   const [tab, setTab] = useState<"home" | "product" | "hero" | "brand">("home");
@@ -106,6 +107,8 @@ function PageLayoutEditor({ initialPage, onDirtyChange }: { initialPage: PageKin
   const save = async () => {
     setSaving(true);
     try {
+      const validationError = validatePageEditorDraft(rows, navigation, headerCta);
+      if (validationError) throw new Error(validationError);
       const cleanRows = normalizeLayout(rows, page);
       const cleanNav = normalizeNavigation(navigation);
       if (cleanNav.length !== navigation.length || cleanRows.some((row, i) => (row.buttons?.length ?? 0) !== (rows[i]?.buttons?.length ?? 0))) throw new Error("Check your button labels and links. Use HTTPS URLs or site paths beginning with /.");

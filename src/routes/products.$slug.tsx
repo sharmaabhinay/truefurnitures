@@ -29,7 +29,7 @@ import { logVisitor } from "@/lib/visitor-tracker";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductVideo } from "@/components/product-video";
 import { CustomerFaqs } from "@/components/customer-faqs";
-import { PageSections } from "@/components/page-sections";
+import { EditableCopy, EditableSectionLink, PageSections } from "@/components/page-sections";
 import { AiTool } from "@/components/ai-tool";
 
 
@@ -502,7 +502,7 @@ function ProductPage() {
 {sofa.features && sofa.features.length > 0 && (
         <section className="bg-muted/40 py-10 sm:py-20" aria-labelledby="product-benefits-title">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
-            <h2 id="product-benefits-title" className="text-2xl sm:text-3xl md:text-4xl font-display mb-5 sm:mb-10 text-balance">Why this piece is worth it.</h2>
+            <h2 id="product-benefits-title" className="text-2xl sm:text-3xl md:text-4xl font-display mb-5 sm:mb-10 text-balance"><EditableCopy field="title" fallback="Why this piece is worth it." /></h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 sm:gap-5">
               {sofa.features.map((f) => (
                 <li key={f} className="flex items-start gap-3 border-b border-border py-4 last:border-b-0 sm:block sm:bg-background sm:p-6 sm:border sm:last:border-b">
@@ -519,8 +519,8 @@ function ProductPage() {
 {reviews && reviews.length > 0 && (
         <section className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
           <div className="mb-8">
-            <span className="tf-chip mb-2">From Real Homes</span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-display mt-3 text-balance">What owners are saying.</h2>
+            <span className="tf-chip mb-2"><EditableCopy field="eyebrow" fallback="From Real Homes" /></span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-display mt-3 text-balance"><EditableCopy field="title" fallback="What owners are saying." /></h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {reviews.map((r) => {
@@ -551,10 +551,10 @@ function ProductPage() {
         <section className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <span className="tf-chip mb-2">You May Also Like</span>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-display mt-3 text-balance">More silhouettes to customize.</h2>
+              <span className="tf-chip mb-2"><EditableCopy field="eyebrow" fallback="You May Also Like" /></span>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-display mt-3 text-balance"><EditableCopy field="title" fallback="More silhouettes to customize." /></h2>
             </div>
-            <Link to="/collections" className="text-[10px] font-bold uppercase tracking-widest border-b border-[color:var(--brand-dark)] pb-1">View all →</Link>
+            <EditableSectionLink href="/collections" className="text-[10px] font-bold uppercase tracking-widest border-b border-[color:var(--brand-dark)] pb-1">View all →</EditableSectionLink>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {related.map((r) => {

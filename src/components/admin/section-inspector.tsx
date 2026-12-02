@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { uploadToCloudinary } from "@/lib/upload";
-import { safeImage, type PageSection } from "@/lib/page-layout";
+import type { PageSection } from "@/lib/page-layout";
 import { toast } from "sonner";
 
 export function EditorField({ label, value, onChange, multiline = false }: { label: string; value: string; onChange: (value: string) => void; multiline?: boolean }) {
@@ -16,10 +16,9 @@ export function SectionInspector({ section, image, onChange, onUploading }: {
 }) {
   const [busy, setBusy] = useState(false);
   const [slide, setSlide] = useState(0);
-  const key = image?.key ?? "main";
+  const key = image?.key ?? (section.type === "hero" ? `hero:${slide}` : "main");
   const source = section.type === "image" ? section.image ?? "" : section.images?.[key] ?? image?.src ?? "";
   const updateImage = (url: string) => {
-    if (url && !safeImage(url)) { toast.error("Use an HTTPS image URL or a site image path."); return; }
     onChange(section.type === "image" ? { image: url } : { images: { ...section.images, [key]: url } });
   };
   const style = section.style ?? { spacing: "default", background: "default", alignment: "left" };
@@ -36,10 +35,10 @@ export function SectionInspector({ section, image, onChange, onUploading }: {
       {section.type === "hero" && <EditorField label="Italic heading" value={hero.italic ?? ""} onChange={italic => heroPatch({ italic })} />}
       <EditorField label="Text" multiline value={section.type === "hero" ? hero.body ?? "" : section.body ?? ""} onChange={body => section.type === "hero" ? heroPatch({ body }) : onChange({ body })} />
     </>}
-    {(image || section.type === "image") && <div className="space-y-3 border-t border-border pt-4">
+    {(image || section.type === "image" || section.type === "hero") && <div className="space-y-3 border-t border-border pt-4">
       {source && <img src={source} alt="Selected photograph" className="w-full aspect-video object-contain bg-muted" />}
       <EditorField key={`${section.id}-${key}`} label="Image URL" value={source} onChange={updateImage} />
-      <EditorField label="Image description" value={section.type === "image" ? section.alt ?? "" : section.imageAlts?.[key] ?? image?.alt ?? ""} onChange={alt => onChange(section.type === "image" ? { alt } : { imageAlts: { ...section.imageAlts, [key]: alt } })} />
+      <EditorField label="Image description" value={section.type === "hero" ? hero.alt ?? "" : section.type === "image" ? section.alt ?? "" : section.imageAlts?.[key] ?? image?.alt ?? ""} onChange={alt => section.type === "hero" ? heroPatch({ alt }) : onChange(section.type === "image" ? { alt } : { imageAlts: { ...section.imageAlts, [key]: alt } })} />
       <Button asChild variant="outline" disabled={busy}><label className="cursor-pointer"><Upload />{busy ? "Uploading…" : "Upload image"}<input aria-label="Upload selected image" className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async e => {
         const file = e.target.files?.[0]; if (!file) return;
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) { toast.error("Choose a JPG, PNG or WebP image up to 5 MB."); return; }

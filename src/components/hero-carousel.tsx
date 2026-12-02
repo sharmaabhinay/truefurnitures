@@ -60,7 +60,7 @@ const slides = [
 export function HeroCarousel() {
   const [i, setI] = useState(0);
   const brand = useBrand();
-  const { section, image } = usePageSectionContent();
+  const { section, image, imageAlt } = usePageSectionContent();
   const videoSettings = useVideoSettings();
   const [screen, setScreen] = useState<"desktop" | "tablet" | "mobile">("desktop");
   useEffect(() => {
@@ -103,7 +103,7 @@ export function HeroCarousel() {
     <section className="relative min-h-[92vh] flex items-center overflow-hidden bg-[color:var(--brand-cream)]">
       {/* background image */}
       <div key={i} className="absolute inset-0">
-        {video ? (parseVideoSource(video)?.kind === "file" ? <HeroVideo key={video} url={video} poster={s.image} /> : <ProductVideo key={video} url={video} title="Homepage sofa video" productId="homepage" />) : <EditableImage imageKey={`hero:${i}`} data-editor-priority src={s.image} alt={override?.alt ?? ""} aria-hidden fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover animate-kenburns" />}
+        {video ? (parseVideoSource(video)?.kind === "file" ? <HeroVideo key={video} url={video} poster={s.image} /> : <ProductVideo key={video} url={video} title="Homepage sofa video" productId="homepage" />) : <EditableImage imageKey={`hero:${i}`} data-editor-priority src={s.image} alt={override?.alt ?? imageAlt(`hero:${i}`, "")} aria-hidden fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover animate-kenburns" />}
         <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--brand-cream)] via-[color:var(--brand-cream)]/70 md:via-[color:var(--brand-cream)]/50 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--brand-cream)]/60 via-transparent to-transparent md:hidden" />
       </div>

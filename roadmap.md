@@ -104,6 +104,9 @@
 - [x] Add an illustrated, scroll-animated visit-to-delivery timeline on home.
 - [x] Verify gallery interactions, FAQs and timeline on desktop and mobile.
 
+# Next review fix
+- [ ] Finish the next fixable review item: complete Page Editor visual selection, responsive previews, section design controls and verified draft-only saving; keep AI credential limits explicit.
+
 # Admin page editor
 - [x] Redesign editor tabs, sticky save controls and section actions with a consistent high-contrast admin palette and wrapping phone layout.
 - [ ] Verify redesigned editor button visibility and interactions at phone, tablet and desktop sizes.

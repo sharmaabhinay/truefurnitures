@@ -25,7 +25,7 @@ export function usePageSectionContent() {
   return useContext(SectionContext);
 }
 
-export function EditableCopy({ field, fallback }: { field: "eyebrow" | "title" | "body"; fallback: ReactNode }) {
+export function EditableCopy({ field, fallback }: { field: "eyebrow" | "title" | "body" | "buttonLabel"; fallback: ReactNode }) {
   const { section } = usePageSectionContent();
   const value = section?.[field];
   return <>{typeof value === "string" && value.trim() ? value : fallback}</>;

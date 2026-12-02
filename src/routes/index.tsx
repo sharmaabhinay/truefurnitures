@@ -6,7 +6,7 @@ import { HeroCarousel } from "@/components/hero-carousel";
 import { VideoShowcase } from "@/components/video-showcase";
 import { CustomerJourney } from "@/components/customer-journey";
 import { CustomerFaqs } from "@/components/customer-faqs";
-import { PageSections } from "@/components/page-sections";
+import { EditableCopy, EditableImage, EditableSectionLink, PageSections } from "@/components/page-sections";
 import { formatINR } from "@/lib/format";
 import sofaMalwa from "@/assets/sofa-malwa.jpg";
 import sofaUjjain from "@/assets/sofa-ujjain.jpg";
@@ -60,20 +60,20 @@ function Home() {
 <section className="py-16 sm:py-24 px-6 md:px-10 max-w-7xl mx-auto">
         <div className="flex flex-wrap justify-between items-end gap-6 mb-10 sm:mb-16">
           <div>
-            <span className="tf-chip mb-3">Signature Silhouettes</span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display mt-3">Priced honestly, built once.</h2>
-            <p className="text-[color:var(--brand-dark)]/50 mt-2">Available for full material customization.</p>
+            <span className="tf-chip mb-3"><EditableCopy field="eyebrow" fallback="Signature Silhouettes" /></span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display mt-3"><EditableCopy field="title" fallback="Priced honestly, built once." /></h2>
+            <p className="text-[color:var(--brand-dark)]/50 mt-2"><EditableCopy field="body" fallback="Available for full material customization." /></p>
           </div>
-          <Link to="/collections" className="text-xs font-bold uppercase tracking-widest border-b border-[color:var(--brand-dark)] pb-1">
+          <EditableSectionLink href="/collections" className="text-xs font-bold uppercase tracking-widest border-b border-[color:var(--brand-dark)] pb-1">
             Explore All
-          </Link>
+          </EditableSectionLink>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10 md:gap-12">
           {featured.map((s, i) => (
             <Link key={s.slug} to="/products/$slug" params={{ slug: s.slug }} className={`group cursor-pointer block hover-lift animate-fade-up`} style={{ animationDelay: `${(i + 1) * 100}ms` }}>
               <div className="aspect-[4/5] bg-[color:var(--brand-muted)] mb-6 overflow-hidden">
-                <img src={s.image} alt={s.name} loading="lazy" width={1000} height={1200} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700" />
+                <EditableImage imageKey={`featured:${s.slug}`} src={s.image} alt={s.name} loading="lazy" width={1000} height={1200} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700" />
               </div>
               <div className="flex justify-between items-start">
                 <div>
@@ -100,10 +100,10 @@ function Home() {
           <div className="relative">
             <div className="absolute -left-6 -top-14 text-[8rem] md:text-[10rem] font-display text-white/5 pointer-events-none select-none leading-none">3D</div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display mb-6 leading-tight relative">
-              The Digital <br />Atelier Experience
+              <EditableCopy field="title" fallback={<>The Digital <br />Atelier Experience</>} />
             </h2>
             <p className="text-white/60 mb-8 leading-relaxed">
-              Visualize your masterpiece before a single piece of wood is cut. Choose from premium fabrics, adjust dimensions, and reserve with a small deposit.
+              <EditableCopy field="body" fallback="Visualize your masterpiece before a single piece of wood is cut. Choose from premium fabrics, adjust dimensions, and reserve with a small deposit." />
             </p>
             <ul className="space-y-4 mb-10">
               <li className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-[color:var(--brand-accent)]">
@@ -116,12 +116,12 @@ function Home() {
                 <div className="w-4 h-px bg-white/30"></div> Instant Price Quote
               </li>
             </ul>
-            <Link to="/design" className="inline-block px-10 py-5 bg-[color:var(--brand-accent)] text-[color:var(--brand-dark)] text-xs font-black uppercase tracking-[0.2em] hover:bg-white transition-colors">
+            <EditableSectionLink href="/design" className="inline-block px-10 py-5 bg-[color:var(--brand-accent)] text-[color:var(--brand-dark)] text-xs font-black uppercase tracking-[0.2em] hover:bg-white transition-colors">
               Open Creator
-            </Link>
+            </EditableSectionLink>
           </div>
           <div className="relative aspect-square">
-            <img src={simulatorPreview} alt="3D sofa wireframe preview" loading="lazy" width={800} height={800} className="w-full h-full object-cover border border-white/10" />
+            <EditableImage imageKey="design:preview" src={simulatorPreview} alt="3D sofa wireframe preview" loading="lazy" width={800} height={800} className="w-full h-full object-cover border border-white/10" />
           </div>
         </div>
       </section>
@@ -130,13 +130,13 @@ function Home() {
         materials: (<>
 <section className="py-16 sm:py-24 px-6 md:px-10 max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display mb-4">Tactile Excellence</h2>
-          <p className="text-[color:var(--brand-dark)]/60 uppercase text-[10px] tracking-[0.3em]">Sourced globally, crafted locally</p>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display mb-4"><EditableCopy field="title" fallback="Tactile Excellence" /></h2>
+          <p className="text-[color:var(--brand-dark)]/60 uppercase text-[10px] tracking-[0.3em]"><EditableCopy field="body" fallback="Sourced globally, crafted locally" /></p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {fabrics.map((f) => (
             <div key={f.name} className="relative aspect-square group overflow-hidden">
-              <img src={f.image} alt={`${f.name} fabric swatch`} loading="lazy" width={800} height={800} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+              <EditableImage imageKey={`material:${f.name.toLowerCase()}`} src={f.image} alt={`${f.name} fabric swatch`} loading="lazy" width={800} height={800} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               <div className="absolute inset-0 bg-[color:var(--brand-dark)]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 <span className="text-white text-xs font-bold tracking-widest uppercase">{f.name}</span>
               </div>
@@ -151,10 +151,10 @@ function Home() {
           <div className="grid md:grid-cols-2 gap-12 md:gap-16">
             <div className="space-y-8">
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-display">
-                Visit the <br /><span className="italic">Showrooms</span>
+                <EditableCopy field="title" fallback={<>Visit the <br /><span className="italic">Showrooms</span></>} />
               </h2>
               <p className="text-[color:var(--brand-dark)]/60 font-light">
-                Experience the comfort in person. Our design consultants are available for private walkthroughs.
+                <EditableCopy field="body" fallback="Experience the comfort in person. Our design consultants are available for private walkthroughs." />
               </p>
               <div className="space-y-10">
                 <div>
@@ -172,13 +172,13 @@ function Home() {
                   <p className="text-sm text-[color:var(--brand-dark)]/50 mt-1">By Appointment Only</p>
                 </div>
               </div>
-              <Link to="/showrooms" className="inline-block text-xs font-bold uppercase tracking-widest border-b border-[color:var(--brand-dark)] pb-1">
+              <EditableSectionLink href="/showrooms" className="inline-block text-xs font-bold uppercase tracking-widest border-b border-[color:var(--brand-dark)] pb-1">
                 Book a Visit
-              </Link>
+              </EditableSectionLink>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <img src={showroomIndore} alt="Indore showroom interior" loading="lazy" width={600} height={800} className="w-full h-full object-cover" />
-              <img src={showroomUjjain} alt="Ujjain studio interior" loading="lazy" width={600} height={800} className="w-full h-full object-cover mt-8" />
+              <EditableImage imageKey="showroom:indore" src={showroomIndore} alt="Indore showroom interior" loading="lazy" width={600} height={800} className="w-full h-full object-cover" />
+              <EditableImage imageKey="showroom:ujjain" src={showroomUjjain} alt="Ujjain studio interior" loading="lazy" width={600} height={800} className="w-full h-full object-cover mt-8" />
             </div>
           </div>
         </div>
@@ -191,9 +191,9 @@ function Home() {
             <span className="text-[color:var(--brand-accent)] text-xl">★★★★★</span>
           </div>
           <blockquote className="text-xl sm:text-2xl md:text-3xl font-display leading-relaxed mb-8 italic text-balance">
-            &ldquo;The ability to customize every dimension was the deciding factor for our Ujjain bungalow. The finish is impeccable, and the service was world-class.&rdquo;
+            <EditableCopy field="title" fallback="“The ability to customize every dimension was the deciding factor for our Ujjain bungalow. The finish is impeccable, and the service was world-class.”" />
           </blockquote>
-          <p className="font-bold uppercase tracking-widest text-[10px]">Ananya Singh — Indore</p>
+          <p className="font-bold uppercase tracking-widest text-[10px]"><EditableCopy field="eyebrow" fallback="Ananya Singh — Indore" /></p>
         </div>
       </section>
         </>),
