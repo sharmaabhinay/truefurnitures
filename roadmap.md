@@ -31,7 +31,7 @@
 - [ ] Verify the actual Edit Product window while signed in — blocked: the browser redirects to sign-in and no Firebase staff session or test credentials are available.
 
 # Product and homepage videos
-- [ ] Add dedicated Videos admin controls for hero screen uploads and per-video visibility.
+- [x] Add dedicated Videos admin controls (Admin → System → Videos); signed-in check still pending.
 - [ ] Start visible videos silently in a loop, with honest Instagram playback limitations.
 - [ ] Add per-video insights and verify controls, playback, persistence and tests.
 - [x] Source licensed Full HD real-sofa footage for the fourth hero slide. Desktop/mobile playback, muted audio, pause/resume, slide navigation and reduced-motion pause verified in the local preview; two placement regression tests pass, no page errors or horizontal overflow. Video is illustrative, not a catalogue-product claim.

@@ -39,6 +39,7 @@ import { PageEditor } from "@/components/admin/page-editor";
 import { RealHomesModeration } from "@/components/admin/real-homes-moderation";
 import { AdminUsers } from "@/components/admin/admin-users";
 import { FileManager, FilePickerModal } from "@/components/admin/file-manager";
+import { VideoManager } from "@/components/admin/video-manager";
 import { NotesManager } from "@/components/admin/notes-manager";
 import { PreviewThumbnail } from "@/components/admin/image-preview";
 import { ShortcutSettings } from "@/components/admin/shortcut-settings";
@@ -58,7 +59,7 @@ import {
   FiBarChart2, FiEye, FiPackage, FiUsers, FiTool, FiShoppingBag, FiShoppingCart, FiMessageCircle,
   FiSettings, FiStar, FiTag, FiEdit3, FiMapPin, FiFeather, FiBriefcase, FiTrendingUp,
   FiGlobe, FiMenu, FiRefreshCw, FiExternalLink, FiInbox, FiTrash2, FiPlus, FiDownload,
-  FiAlertCircle, FiLoader, FiClock, FiMail, FiTruck, FiActivity, FiShield, FiFolder, FiCheckSquare,
+  FiAlertCircle, FiLoader, FiClock, FiMail, FiTruck, FiActivity, FiShield, FiFolder, FiFilm, FiCheckSquare,
   FiTarget, FiDollarSign, FiBox, FiUser, FiArrowRight,
 } from "react-icons/fi";
 
@@ -107,6 +108,7 @@ type PanelKey =
   | "adminUsers"
   | "pageEditor"
   | "files"
+  | "videos"
   | "notes"
   | "settings";
 
@@ -167,6 +169,7 @@ const NAV: NavGroup[] = [
       { key: "adminUsers", label: "Admin Users", icon: <FiShield /> },
       { key: "pageEditor", label: "Page editor", icon: <FiEdit3 /> },
       { key: "files", label: "File Manager", icon: <FiFolder /> },
+      { key: "videos", label: "Videos", icon: <FiFilm /> },
       { key: "notes", label: "Notes & Todos", icon: <FiCheckSquare /> },
       { key: "settings", label: "Settings", icon: <FiSettings /> },
       { key: "trash", label: "Trash", icon: <FiTrash2 /> },
@@ -201,6 +204,7 @@ const TITLES: Record<PanelKey, string> = {
   adminUsers: "Admin Users",
   pageEditor: "Page editor",
   files: "File Manager",
+  videos: "Videos",
   notes: "Notes & Todos",
   settings: "Settings",
 };
@@ -339,6 +343,7 @@ function AdminHome() {
           {panel === "adminUsers" && <AdminUsers />}
           {panel === "pageEditor" && <PageEditor />}
           {panel === "files" && <FileManager />}
+          {panel === "videos" && <VideoManager />}
           {panel === "notes" && <NotesManager />}
           {panel === "settings" && <Settings />}
         </main>
