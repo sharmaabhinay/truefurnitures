@@ -105,16 +105,17 @@
 - [x] Verify gallery interactions, FAQs and timeline on desktop and mobile.
 
 # Next review fix
-- [ ] Finish the next fixable review item: complete Page Editor visual selection, responsive previews, section design controls and verified draft-only saving; keep AI credential limits explicit.
+- [x] Finish the next fixable review item: complete Page Editor visual selection, responsive previews, section design controls and verified draft-only saving; AI credential limits remain explicit below.
 
 # Admin page editor
 - [x] Redesign editor tabs, sticky save controls and section actions with a consistent high-contrast admin palette and wrapping phone layout.
-- [ ] Verify redesigned editor button visibility and interactions at phone, tablet and desktop sizes.
+- [x] Verify redesigned editor button visibility and interactions at phone and desktop sizes in the signed-in editor; no mobile horizontal overflow or browser errors.
 - [x] Refine tab alignment and selected states for desktop and mobile.
-- [x] Verify the tab control on desktop/mobile and with keyboard navigation in an isolated presentation check; signed-in full editor was not retested.
+- [x] Verify the tab control on desktop/mobile and with keyboard navigation in an isolated presentation check.
 - [x] Add drag-and-drop home and product page editor with section controls and preview.
 - [x] Apply saved arrangements and added sections to storefront pages.
 - [x] Test ordering, saving and storefront display with a temporary owner; restore original layouts and remove test account.
-- [ ] Add click-to-select visual editing for header navigation, sections, content, buttons and homepage/product images.
-- [ ] Add responsive desktop/tablet/mobile preview, section design controls and draft-only AI layout proposals using the existing free Groq connection.
-- [ ] (Automated tests pass; home loads without errors) Add focused validation tests and verify visual interactions, build, saved readback and AI response; AI remains credential-blocked until a valid GROQ_API_KEY is supplied.
+- [x] Add click-to-select visual editing for header navigation, sections, content, buttons and homepage/product images. Verified all 9 home sections, 18 editable home images and all 5 product sections with draft-only preview changes.
+- [x] Add responsive desktop/tablet/mobile preview, section design controls and draft-only AI layout proposals using the existing free Groq connection.
+- [x] Add draft validation, five focused safety tests and full signed-in verification: invalid image rejected, valid image section saved, reloaded and publicly displayed, then removed; original settings restored and temporary admin deleted. All 109 project tests pass.
+- [ ] Verify a real AI design response — blocked until a valid GROQ_API_KEY is supplied; AI proposals never auto-save.

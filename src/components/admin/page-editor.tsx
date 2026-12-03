@@ -131,6 +131,7 @@ function PageLayoutEditor({ initialPage, onDirtyChange }: { initialPage: PageKin
       {page === "product" && <select aria-label="Product to preview" value={previewSlug ?? ""} onChange={e => setProductSlug(e.target.value)} className="border border-input rounded-md bg-background p-2 max-w-full">{products.map(p => <option key={p.id} value={p.slug}>{p.name}</option>)}</select>}
       <Button variant="outline" className="h-auto whitespace-normal text-left" onClick={() => { if (window.confirm("Restore default sections? Save changes to apply.")) change(defaults(page)); }}><RotateCcw />Restore defaults</Button>
     </div>
+    <p className="text-sm text-muted-foreground">Click any section, text area or photograph in the preview to edit it here. Nothing goes live until you press Save changes.</p>
     <div className="grid xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-5">
       <div className="tf-editor-inspector space-y-4 min-w-0 xl:max-h-[850px] xl:overflow-y-auto">
         <h3 className="flex items-center gap-2 text-sm font-semibold"><Layers className="size-4 text-primary" />Page sections</h3>

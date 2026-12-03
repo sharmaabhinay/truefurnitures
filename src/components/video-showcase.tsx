@@ -26,7 +26,7 @@ export function VideoShowcase() {
       {/* The clip is shown whole over a blurred copy of the same scene, so the frame is
           filled edge to edge without cropping the footage. */}
       <figure className="relative overflow-hidden bg-[color:var(--brand-muted)] aspect-video">
-        <EditableImage imageKey="video:poster" src={poster} alt="" aria-hidden className={`absolute inset-0 h-full w-full object-cover ${failed ? "" : "scale-110 blur-2xl"}`} />
+        <EditableImage imageKey="video:poster" data-editor-priority src={poster} alt="" aria-hidden className={`absolute inset-0 h-full w-full object-cover ${failed ? "" : "scale-110 blur-2xl"}`} />
         {failed ? <EditableImage imageKey="video:poster" src={poster} alt="" aria-hidden className="absolute inset-0 h-full w-full object-contain" />
           : <video ref={ref} autoPlay loop muted playsInline preload="metadata" poster={poster} onError={() => setFailed(true)} className="relative h-full w-full object-contain">
               <source src={sofaLivingRoom.url} type="video/mp4" />
