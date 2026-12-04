@@ -12,7 +12,7 @@ export function videoId(url: string): string {
   for (const char of parseVideoSource(url)?.url ?? url) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   return (hash >>> 0).toString(16);
 }
-export function videoEnabled(settings: VideoSettings, url: string): boolean { return !settings.disabled.includes(videoId(url)); }
+export function videoEnabled(settings: VideoSettings | undefined, url: string): boolean { return !settings?.disabled.includes(videoId(url)); }
 export function selectHeroVideo(settings: VideoSettings, screen: "desktop" | "tablet" | "mobile", legacy: { hero_video?: string; hero_video_tablet?: string; hero_video_mobile?: string }): string {
   const desktop = settings.heroDesktop ?? legacy.hero_video ?? "";
   const tablet = settings.heroTablet ?? legacy.hero_video_tablet ?? "";

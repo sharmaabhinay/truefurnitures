@@ -13,7 +13,9 @@ export function ProductVideo({ url, vertical = false, title = "Product video", p
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const settings = useVideoSettings();
-  const enabled = !settings.error && videoEnabled(settings.data ?? { disabled: [] }, url);
+  // A background settings refresh can fail after playback starts. Keep the
+  // saved visibility decision instead of unmounting the clip mid-loop.
+  const enabled = videoEnabled(settings.data, url);
   useEffect(() => {
     setDims(null);
     // Metadata can finish loading before React attaches its handlers, so read the clip

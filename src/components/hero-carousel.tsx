@@ -79,7 +79,7 @@ export function HeroCarousel() {
     return () => clearTimeout(t);
   }, [i]);
   const selectedVideo = heroSlideVideo(i, configuredVideo, showcaseVideo.url);
-  const video = !videoSettings.error && videoEnabled(settings, selectedVideo) ? selectedVideo : "";
+  const video = videoEnabled(settings, selectedVideo) ? selectedVideo : "";
   const base = slides[i] ?? slides[0];
   if (!base) return null;
   // The first slide is CMS-driven so admin edits show up on the live site.
