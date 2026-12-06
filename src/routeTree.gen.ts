@@ -30,6 +30,7 @@ import { Route as RoomAdvisorRouteImport } from './routes/room-advisor'
 import { Route as ShowroomsRouteImport } from './routes/showrooms'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
+import { Route as WhatsappOrderRouteImport } from './routes/whatsapp-order'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -162,6 +163,11 @@ const TermsRoute = TermsRouteImport.update({
 const TrackOrderRoute = TrackOrderRouteImport.update({
   id: '/track-order',
   path: '/track-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatsappOrderRoute = WhatsappOrderRouteImport.update({
+  id: '/whatsapp-order',
+  path: '/whatsapp-order',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char91DotmcpChar93ListToolsRoute =
@@ -345,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/showrooms': typeof ShowroomsRoute
   '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
+  '/whatsapp-order': typeof WhatsappOrderRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -396,6 +403,7 @@ export interface FileRoutesByTo {
   '/showrooms': typeof ShowroomsRoute
   '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
+  '/whatsapp-order': typeof WhatsappOrderRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
@@ -448,6 +456,7 @@ export interface FileRoutesById {
   '/showrooms': typeof ShowroomsRoute
   '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
+  '/whatsapp-order': typeof WhatsappOrderRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -501,6 +510,7 @@ export interface FileRouteTypes {
     | '/showrooms'
     | '/terms'
     | '/track-order'
+    | '/whatsapp-order'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin'
@@ -552,6 +562,7 @@ export interface FileRouteTypes {
     | '/showrooms'
     | '/terms'
     | '/track-order'
+    | '/whatsapp-order'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/checkout'
@@ -603,6 +614,7 @@ export interface FileRouteTypes {
     | '/showrooms'
     | '/terms'
     | '/track-order'
+    | '/whatsapp-order'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/admin'
@@ -656,6 +668,7 @@ export interface RootRouteChildren {
   ShowroomsRoute: typeof ShowroomsRoute
   TermsRoute: typeof TermsRoute
   TrackOrderRoute: typeof TrackOrderRoute
+  WhatsappOrderRoute: typeof WhatsappOrderRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ConfigureSlugRoute: typeof ConfigureSlugRoute
@@ -815,6 +828,13 @@ declare module '@tanstack/react-router' {
       path: '/track-order'
       fullPath: '/track-order'
       preLoaderRoute: typeof TrackOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whatsapp-order': {
+      id: '/whatsapp-order'
+      path: '/whatsapp-order'
+      fullPath: '/whatsapp-order'
+      preLoaderRoute: typeof WhatsappOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.mcp/list-tools': {
@@ -1114,6 +1134,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShowroomsRoute: ShowroomsRoute,
   TermsRoute: TermsRoute,
   TrackOrderRoute: TrackOrderRoute,
+  WhatsappOrderRoute: WhatsappOrderRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
