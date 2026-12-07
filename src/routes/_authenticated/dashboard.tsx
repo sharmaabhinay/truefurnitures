@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useBrand } from "@/lib/brand";
+import { buildWhatsappOrderUrl } from "@/lib/whatsapp-order";
 import { COL, fsList, fsAdd, fsUpdate, where } from "@/lib/db/firestore";
 import {
   formatINR,
@@ -20,7 +22,9 @@ type Order = {
   progress_photos?: { url: string; caption?: string; created_at: string }[];
   id: string;
   order_number: string;
-  sofa_snapshot: { name?: string; slug?: string } | null;
+  source?: string | null;
+  customer_notes?: string | null;
+  sofa_snapshot: { name?: string; slug?: string; quantity?: number } | null;
   fabric_snapshot: { name?: string } | null;
   size_snapshot: { label?: string } | null;
   total: number;
@@ -51,6 +55,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function Dashboard() {
   const { user, loading: authLoading } = useAuth();
+  const brand = useBrand();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -106,6 +111,7 @@ function Dashboard() {
       <SiteHeader />
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 md:px-10 py-12 sm:py-16">
         <div className="mb-10">
+          <Link to="/whatsapp-order" className="float-right inline-flex items-center px-4 py-2.5 border border-[color:var(--brand-dark)]/20 bg-white text-[10px] font-bold uppercase tracking-widest hover:bg-[color:var(--brand-dark)] hover:text-white transition-colors">Order via WhatsApp</Link>
           <span className="tf-chip mb-4">Your Atelier</span>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-display mt-4 text-balance">Track every stitch.</h1>
           <p className="text-[color:var(--brand-dark)]/60 mt-2">Follow your bespoke pieces from confirmation to delivery.</p>
@@ -127,11 +133,23 @@ function Dashboard() {
             {orders.map((o) => {
               const currentIdx = o.status === "cancelled" ? -1 : statusIndex(o.status);
               const rows = (history ?? []).filter((h) => h.order_id === o.id);
+              const whatsappHref = o.source === "whatsapp_request"
+                ? buildWhatsappOrderUrl(brand.whatsapp, {
+                    orderNumber: o.order_number,
+                    sofaName: o.sofa_snapshot?.name ?? "Custom Piece",
+                    fabric: o.fabric_snapshot?.name ?? null,
+                    size: o.size_snapshot?.label ?? null,
+                    quantity: Number(o.sofa_snapshot?.quantity ?? 1),
+                    total: Number(o.total),
+                    city: o.delivery_city,
+                    notes: o.customer_notes ?? null,
+                  })
+                : null;
               return (
                 <article key={o.id} className="bg-white border border-[color:var(--brand-dark)]/10 p-6 sm:p-8 animate-fade-up">
                   <header className="flex flex-wrap justify-between items-start gap-4 mb-6 pb-6 border-b border-[color:var(--brand-dark)]/10">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-[color:var(--brand-dark)]/50">Order {o.order_number}</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-[color:var(--brand-dark)]/50">Order {o.order_number}{o.source === "whatsapp_request" && " · WhatsApp request"}</p>
                       <h2 className="font-display text-xl sm:text-2xl mt-1">{o.sofa_snapshot?.name ?? "Custom Piece"}</h2>
                       <p className="text-xs text-[color:var(--brand-dark)]/50 mt-1">
                         Placed {formatDate(o.created_at)}
@@ -237,6 +255,11 @@ function Dashboard() {
                   )}
 
                   <div className="mt-6 pt-6 border-t border-[color:var(--brand-dark)]/10 flex flex-wrap gap-3">
+                    {whatsappHref && (
+                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 bg-[color:var(--brand-dark)] text-white text-[10px] font-bold uppercase tracking-widest hover:bg-[color:var(--brand-accent)] transition-colors">
+                        Continue on WhatsApp
+                      </a>
+                    )}
                     <Link
                       to="/orders/$id/receipt"
                       params={{ id: o.id }}

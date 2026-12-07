@@ -458,7 +458,14 @@ function ProductPage() {
               Buy Now · Pay {formatINR(deposit)}
             </button>
           </div>
-          <div className="mb-8">
+          <div className="mb-8 grid gap-3 sm:grid-cols-2">
+            <Link
+              to="/whatsapp-order"
+              search={{ sofa: sofa.slug, fabric: activeFabric?.label ?? fabric }}
+              className="block text-center px-6 py-4 border border-[color:var(--brand-dark)]/20 text-xs font-bold uppercase tracking-widest hover:bg-[color:var(--brand-dark)] hover:text-white transition-colors"
+            >
+              Order via WhatsApp
+            </Link>
             <Link to="/showrooms" className="block text-center px-6 py-4 border border-[color:var(--brand-dark)]/20 text-xs font-bold uppercase tracking-widest hover:bg-[color:var(--brand-dark)] hover:text-white transition-colors">
               Book Showroom Visit
             </Link>

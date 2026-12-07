@@ -181,6 +181,18 @@ function CartPage() {
               <button onClick={onCheckout} className="mt-6 w-full px-6 py-4 bg-[color:var(--brand-dark)] text-white text-xs font-bold uppercase tracking-widest hover:bg-[color:var(--brand-accent)] transition-colors">
                 Continue to Checkout
               </button>
+              <Link
+                to="/whatsapp-order"
+                search={{
+                  ...(items[0]?.slug ? { sofa: items[0].slug } : {}),
+                  ...(items[0]?.fabric ? { fabric: items[0].fabric } : {}),
+                  ...(items[0]?.size ? { size: items[0].size } : {}),
+                  ...(items[0]?.quantity ? { qty: String(items[0].quantity) } : {}),
+                }}
+                className="mt-3 block w-full text-center px-6 py-3.5 border border-[color:var(--brand-dark)]/20 text-xs font-bold uppercase tracking-widest hover:bg-[color:var(--brand-dark)] hover:text-white transition-colors"
+              >
+                Order via WhatsApp
+              </Link>
               <Link to="/collections" className="mt-3 block text-center text-[10px] font-bold uppercase tracking-widest text-[color:var(--brand-dark)]/60 hover:text-[color:var(--brand-accent)]">
                 ← Continue Shopping
               </Link>
