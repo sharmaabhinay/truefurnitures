@@ -1,3 +1,4 @@
+import { DEPOSIT_PAID_STATUS } from "@/lib/deposit-build";
 import { createFileRoute } from "@tanstack/react-router";
 import { createHmac, timingSafeEqual } from "crypto";
 import { sendOrderConfirmationEmail, sendDepositStatusNotification } from "@/lib/email.functions";
@@ -116,7 +117,7 @@ export const Route = createFileRoute("/api/public/webhooks/razorpay")({
         const confirmedIds: string[] = [];
         for (const row of orders) {
           const status = String(row['status'] ?? "");
-          if (["confirmed", "in_production", "shipped", "delivered"].includes(status)) {
+          if (status !== "pending_deposit") {
             continue; // already advanced; idempotent no-op
           }
           const total = Number(row['total']) || 0;
@@ -126,11 +127,12 @@ export const Route = createFileRoute("/api/public/webhooks/razorpay")({
             await adminSetDoc("orders", row.id, {
               deposit_paid: deposit,
               balance_due: balance,
-              status: "confirmed",
+              status: DEPOSIT_PAID_STATUS,
               razorpay_payment_id: rzpPaymentId,
               paid_at: nowIso,
               updated_at: nowIso,
             });
+            await adminSetDoc("order_status_history", crypto.randomUUID(), { order_id: row.id, user_id: row['user_id'] ?? null, status: DEPOSIT_PAID_STATUS, note: "Deposit received — build slot confirmed", created_at: nowIso });
             confirmedIds.push(row.id);
           } catch (uerr) {
             console.error("[razorpay-webhook] update failed", row.id, uerr);

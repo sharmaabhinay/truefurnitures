@@ -13,6 +13,7 @@ import { useCarpenters } from "@/components/admin/carpenter-manager";
 import { toast } from "sonner";
 import { OrderInvoiceButton } from "@/components/order-invoice-button";
 import { SendInvoiceButton } from "@/components/admin/send-invoice";
+import { buildSlotConfirmationUrl } from "@/lib/deposit-build";
 import { OrderProgressPhotos } from "@/components/admin/order-progress-photos";
 
 export const Route = createFileRoute("/_authenticated/admin/orders/$id")({
@@ -172,7 +173,7 @@ function OrderDetail() {
     <div style={{ background: dark.bg, color: dark.text, minHeight: "100vh" }} className="pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         <AdminBackLink label="← Back" fallbackPanel="orders" muted className="text-xs uppercase tracking-widest" />
-        <div className="mt-4 flex flex-wrap gap-2"><OrderInvoiceButton order={order} customerName={profile?.full_name ?? order.customer_name ?? ""} shortcut /><SendInvoiceButton order={order} customerName={profile?.full_name ?? order.customer_name ?? ""} email={auth?.email ?? profile?.email ?? null} phone={order.phone ?? profile?.phone ?? null} /></div>
+        <div className="mt-4 flex flex-wrap gap-2"><OrderInvoiceButton order={order} customerName={profile?.full_name ?? order.customer_name ?? ""} shortcut /><SendInvoiceButton order={order} customerName={profile?.full_name ?? order.customer_name ?? ""} email={auth?.email ?? profile?.email ?? null} phone={order.phone ?? profile?.phone ?? null} />{(() => { const url = Number(order.deposit_paid ?? 0) > 0 && order.status === "in_production" ? buildSlotConfirmationUrl(order.phone ?? profile?.phone ?? null, { orderNumber: String(order.order_number ?? ""), sofaName: snap.name ?? "Custom sofa", depositPaid: Number(order.deposit_paid ?? 0), balanceDue: Number(order.balance_due ?? 0), eta: order.expected_delivery_date ?? null, customerName: profile?.full_name ?? order.customer_name ?? null }) : null; return url ? <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-3 py-2 text-xs font-bold uppercase tracking-widest border" style={{ borderColor: dark.accent, color: dark.accent }}>Send slot confirmation on WhatsApp</a> : null; })()}</div>
 
         <header className="mt-4 flex flex-wrap gap-4 items-start justify-between pb-6 border-b" style={{ borderColor: dark.border }}>
           <div>

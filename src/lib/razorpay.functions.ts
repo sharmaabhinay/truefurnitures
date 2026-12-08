@@ -1,3 +1,4 @@
+import { DEPOSIT_PAID_STATUS } from "./deposit-build";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireFirebaseAuth } from "@/lib/auth/firebase-auth-middleware";
@@ -117,12 +118,13 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
       await adminSetDoc("orders", r.id, {
         deposit_paid: deposit,
         balance_due: balance,
-        status: "confirmed",
+        status: DEPOSIT_PAID_STATUS,
         razorpay_payment_id: data.razorpay_payment_id,
         razorpay_signature: data.razorpay_signature,
         paid_at: nowIso,
         updated_at: nowIso,
       });
+      if (r['status'] === "pending_deposit") await adminSetDoc("order_status_history", crypto.randomUUID(), { order_id: r.id, user_id: userId, status: DEPOSIT_PAID_STATUS, note: "Deposit received — build slot confirmed", created_at: nowIso });
     }
 
     // Send the Resend receipt email (non-fatal if it fails; webhook is a backstop).
