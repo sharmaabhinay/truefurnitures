@@ -19,6 +19,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { LaunchSplash } from "@/components/launch-splash";
 import { ReminderWatcher } from "@/components/admin/reminder-watcher";
+import { NewOrderWatcher } from "@/components/admin/new-order-watcher";
 import { AdminKeyboardShortcuts } from "@/components/admin/keyboard-shortcuts";
 import { WhatsAppCta } from "@/components/whatsapp-cta";
 import { VisualEditorBridge } from "@/components/visual-editor-bridge";
@@ -168,6 +169,7 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <NavigationProgress />
         <ReminderWatcher />
+        <NewOrderWatcher />
         <AdminKeyboardShortcuts />
         <Outlet />
         <VisualEditorBridge />

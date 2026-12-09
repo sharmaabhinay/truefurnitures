@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { isReminderDue, reminderKey } from "@/lib/admin-reminders";
 
 /** Short two-tone chime generated with WebAudio — no sound file needed. */
-function playReminderSound(ctx: AudioContext | null) {
+export function playReminderSound(ctx: AudioContext | null) {
   try {
     if (!ctx) return;
     void ctx.resume().catch(() => undefined);
