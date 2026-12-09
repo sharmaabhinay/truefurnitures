@@ -7,6 +7,11 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { UnverifiedBadge, VerifiedBadge } from "@/components/phone-verify";
 import { useAuth } from "@/lib/auth/auth-context";
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { FiShoppingBag, FiPackage, FiHeart, FiMessageSquare, FiTruck, FiMapPin, FiLogOut, FiChevronRight } from "react-icons/fi";
+import { useCart } from "@/lib/cart";
+import { useCustomerUnread } from "@/lib/messages";
 import { COL, fsGet, fsList, fsAdd, fsUpdate, fsSet, fsDelete, where } from "@/lib/db/firestore";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -78,8 +83,25 @@ function sortAddresses(list: Address[]): Address[] {
 }
 
 function ProfilePage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
+  const { count: cartCount } = useCart();
+  const { data: unread = 0 } = useCustomerUnread(user?.uid);
+  const { data: stats } = useQuery({
+    queryKey: ["profile-hub", user?.uid],
+    enabled: !!user,
+    queryFn: async () => {
+      const [orders, designs] = await Promise.all([
+        fsList<{ id: string; status?: string }>(COL.orders, where("user_id", "==", user!.uid)).catch(() => null),
+        fsList<{ id: string }>(COL.savedDesigns, where("user_id", "==", user!.uid)).catch(() => null),
+      ]);
+      return {
+        orders: orders?.filter((o) => o.status !== "trashed").length ?? null,
+        active: orders?.filter((o) => !["delivered", "cancelled", "refunded", "trashed"].includes(String(o.status))).length ?? null,
+        designs: designs?.length ?? null,
+      };
+    },
+  });
   const [profile, setProfile] = useState<Profile | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [loading, setLoading] = useState(true);
@@ -241,7 +263,45 @@ function ProfilePage() {
       <SiteHeader />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-10 py-10 md:py-16">
         <span className="tf-chip mb-4">Account</span>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display mb-8 text-balance">My Profile</h1>
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display mb-6 text-balance">My Profile</h1>
+
+        {profile && (
+          <section aria-label="Account overview" className="mb-8 rounded-2xl bg-[color:var(--brand-dark)] text-[color:var(--brand-cream)] p-5 sm:p-6">
+            <div className="flex min-w-0 items-center gap-4">
+              <span className="w-14 h-14 shrink-0 rounded-full bg-[color:var(--brand-accent)] text-primary-foreground text-xl font-bold flex items-center justify-center uppercase">
+                {(profile.full_name || profile.email || "U").trim().charAt(0)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-display text-xl">{profile.full_name || "Welcome"}</p>
+                {profile.email && <p className="truncate text-xs opacity-70">{profile.email}</p>}
+                <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] opacity-70">
+                  {profile.phone && <span>{profile.phone}{profile.phone_verified ? " ✓" : ""}</span>}
+                  {profile.city && <span className="inline-flex items-center gap-1"><FiMapPin size={10} />{profile.city}</span>}
+                  <span>{addresses.length} saved address{addresses.length === 1 ? "" : "es"}</span>
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              {[
+                { to: "/cart", label: "Cart", value: cartCount, icon: FiShoppingBag },
+                { to: "/dashboard", label: "Orders", value: stats?.orders, sub: stats?.active ? `${stats.active} in progress` : undefined, icon: FiPackage },
+                { to: "/my-designs", label: "Saved designs", value: stats?.designs, icon: FiHeart },
+                { to: "/messages", label: "Messages", value: unread, sub: unread ? "unread" : undefined, icon: FiMessageSquare },
+                { to: "/track-order", label: "Track order", icon: FiTruck },
+              ].map((t) => (
+                <Link key={t.to} to={t.to} className="group flex min-w-0 flex-col gap-1 rounded-xl bg-[color:var(--brand-cream)]/10 p-3 hover:bg-[color:var(--brand-cream)]/20 transition-colors">
+                  <span className="flex items-center justify-between"><t.icon size={16} className="text-[color:var(--brand-accent)]" /><FiChevronRight size={14} className="opacity-50 group-hover:translate-x-0.5 transition-transform" /></span>
+                  {"value" in t && <span className="text-2xl font-display">{t.value ?? "–"}</span>}
+                  <span className="truncate text-[10px] font-bold uppercase tracking-widest opacity-80">{t.label}</span>
+                  {t.sub && <span className="truncate text-[10px] opacity-60">{t.sub}</span>}
+                </Link>
+              ))}
+            </div>
+            <button onClick={async () => { await signOut(); navigate({ to: "/" }); }} className="mt-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest opacity-70 hover:opacity-100">
+              <FiLogOut size={12} /> Sign out
+            </button>
+          </section>
+        )}
 
         {authLoading || loading || !profile ? (
           <p className="text-sm text-[color:var(--brand-dark)]/60">Loading…</p>

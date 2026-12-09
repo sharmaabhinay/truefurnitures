@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { COL, fsList, sortRows, where } from "@/lib/db/firestore";
 import { useCart } from "@/lib/cart";
 import { useCustomerUnread, useAdminUnread } from "@/lib/messages";
-import { FiSearch, FiShoppingBag, FiMenu, FiX, FiChevronDown, FiMessageSquare, FiUser, FiPackage, FiHeart, FiMapPin, FiLogOut, FiTruck, FiEdit2, FiChevronRight } from "react-icons/fi";
+import { FiSearch, FiShoppingBag, FiMenu, FiX, FiChevronDown, FiMessageSquare, FiUser, FiPackage, FiHeart, FiMapPin, FiLogOut, FiTruck, FiChevronRight } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { isProductLive } from "@/lib/availability";
 import { useSiteNavigation } from "@/lib/use-site-navigation";
@@ -97,7 +97,6 @@ export function SiteHeader() {
         ...(f.design3d ? [{ to: "/design", label: "Design Yours" }] : []),
         ...(f.gallery ? [{ to: "/gallery", label: "Real Homes of Indore" }] : []),
         { to: "/track-order", label: "Track order" },
-        { to: "/cart", label: "Cart" },
       ],
     },
     {
@@ -150,7 +149,7 @@ export function SiteHeader() {
           {brand.announcement}
         </div>
       )}
-      <nav aria-label="Main navigation" data-editor-node="header" className="sticky top-0 z-50 grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 md:gap-6 px-4 sm:px-6 md:px-10 py-4 md:py-5 bg-[color:var(--brand-cream)]/85 backdrop-blur-md border-b border-[color:var(--brand-dark)]/5">
+      <nav aria-label="Main navigation" data-editor-node="header" className="sticky top-0 z-50 grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 md:gap-6 px-4 sm:px-6 md:px-10 py-3 md:py-5 bg-[color:var(--brand-cream)]/85 backdrop-blur-md border-b border-[color:var(--brand-dark)]/5">
         <Link to="/" className="min-w-0 truncate font-display text-xl sm:text-2xl font-bold tracking-tight text-[color:var(--brand-dark)] hover:text-[color:var(--brand-accent)] transition-colors">
           {brand.brand_name}
         </Link>
@@ -222,20 +221,6 @@ export function SiteHeader() {
               </span>
             )}
           </Link>
-          {signedIn && (
-            <Link
-              to={isAdmin ? "/admin" : "/messages"}
-              aria-label="Messages"
-              className="relative p-2 sm:hidden text-[color:var(--brand-dark)] hover:text-[color:var(--brand-accent)] transition-colors"
-            >
-              <FiMessageSquare size={20} />
-              {((isAdmin ? adminUnread?.count ?? 0 : unread) > 0) && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[color:var(--brand-accent)] text-white text-[10px] font-bold flex items-center justify-center animate-scale-in">
-                  {isAdmin ? adminUnread?.count : unread}
-                </span>
-              )}
-            </Link>
-          )}
           {signedIn ? (
             <>
               {isAdmin && (
@@ -258,11 +243,17 @@ export function SiteHeader() {
               )}
               {!isAdmin && (
                 <div ref={profileRef} className="relative">
+                  <Link to="/profile" aria-label="My profile" className="relative flex sm:hidden p-1 text-[color:var(--brand-dark)]">
+                    <span className="w-8 h-8 rounded-full bg-[color:var(--brand-dark)] text-[color:var(--brand-cream)] text-[11px] font-bold flex items-center justify-center uppercase">
+                      {(profile?.full_name || user?.email || "U").trim().charAt(0)}
+                    </span>
+                    {unread > 0 && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[color:var(--brand-accent)] ring-2 ring-[color:var(--brand-cream)]" />}
+                  </Link>
                   <button
                     onClick={() => setProfileOpen((v) => !v)}
                     aria-expanded={profileOpen}
                     aria-label="Account menu"
-                    className="flex items-center gap-2 px-2 py-1.5 text-[color:var(--brand-dark)] hover:text-[color:var(--brand-accent)] transition-colors"
+                    className="hidden sm:flex items-center gap-2 px-2 py-1.5 text-[color:var(--brand-dark)] hover:text-[color:var(--brand-accent)] transition-colors"
                   >
                     <span className="w-8 h-8 rounded-full bg-[color:var(--brand-dark)] text-white text-[11px] font-bold flex items-center justify-center uppercase ring-2 ring-transparent hover:ring-[color:var(--brand-accent)] transition-all">
                       {(profile?.full_name || user?.email || "U").trim().charAt(0)}
@@ -286,7 +277,7 @@ export function SiteHeader() {
                       </div>
                       <div className="py-1">
                         {[
-                          { to: "/profile", label: "My Profile & Addresses", icon: FiUser },
+                          { to: "/profile", label: "My Account", icon: FiUser },
                           { to: "/dashboard", label: "My Orders", icon: FiPackage },
                           { to: "/my-designs", label: "Saved Designs", icon: FiHeart },
                           { to: "/messages", label: "Messages", icon: FiMessageSquare, badge: unread },
@@ -340,7 +331,7 @@ export function SiteHeader() {
       {open && (
         <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Site menu">
           <div className="absolute inset-0 bg-[color:var(--brand-dark)]/50 backdrop-blur-sm animate-fade-in" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-0 h-full w-[88%] max-w-sm bg-[color:var(--brand-cream)] flex flex-col shadow-2xl animate-slide-in">
+          <div className="absolute right-0 top-0 h-full w-full sm:w-[88%] sm:max-w-sm bg-[color:var(--brand-cream)] flex flex-col shadow-2xl animate-slide-in">
             <div className="flex items-center justify-between px-6 pt-6 pb-4">
               <span className="font-display text-xl font-bold text-[color:var(--brand-dark)]">{brand.brand_name}</span>
               <button aria-label="Close menu" onClick={() => setOpen(false)} className="w-9 h-9 rounded-full flex items-center justify-center text-[color:var(--brand-dark)] hover:bg-[color:var(--brand-dark)] hover:text-[color:var(--brand-cream)] hover:rotate-90 transition-all duration-300">
@@ -363,13 +354,14 @@ export function SiteHeader() {
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold truncate">{profile?.full_name || "Welcome"}</span>
                     {user?.email && <span className="block text-[11px] opacity-60 truncate">{user.email}</span>}
+                    {!isAdmin && <span className="block text-[10px] opacity-60">Cart {count} · Orders, designs & messages{unread ? ` · ${unread} unread` : ""}</span>}
                     <span className="mt-1 flex flex-wrap gap-x-3 text-[10px] opacity-60">
                       {profile?.phone && <span>{profile.phone}{profile.phone_verified ? " ✓" : ""}</span>}
                       {profile?.city && <span className="inline-flex items-center gap-1"><FiMapPin size={10} />{profile.city}</span>}
                     </span>
                   </span>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[color:var(--brand-accent)] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                    {isAdmin ? "Admin" : <><FiEdit2 size={11} /> Edit</>}
+                    {isAdmin ? "Admin" : <>My account <FiChevronRight size={11} /></>}
                   </span>
                 </Link>
               ) : (
@@ -387,31 +379,6 @@ export function SiteHeader() {
                   </span>
                   <FiChevronRight className="text-[color:var(--brand-dark)]/40 group-hover:text-[color:var(--brand-accent)] group-hover:translate-x-1 transition-all" />
                 </Link>
-              )}
-
-              {/* Account quick links */}
-              {signedIn && !isAdmin && (
-                <div className="mb-6 grid grid-cols-2 gap-2">
-                  {[
-                    { to: "/profile", label: "My details", icon: FiUser },
-                    { to: "/dashboard", label: "My orders", icon: FiPackage },
-                    { to: "/my-designs", label: "Saved designs", icon: FiHeart },
-                    { to: "/messages", label: "Messages", icon: FiMessageSquare, badge: unread },
-                  ].map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setOpen(false)}
-                      className="group relative flex flex-col gap-2 p-3 rounded-lg border border-[color:var(--brand-dark)]/10 bg-white/60 hover:bg-white hover:border-[color:var(--brand-accent)] hover:-translate-y-0.5 hover:shadow-md transition-all duration-300"
-                    >
-                      <item.icon size={17} className="text-[color:var(--brand-dark)]/70 group-hover:text-[color:var(--brand-accent)] transition-colors" />
-                      <span className="text-xs font-semibold text-[color:var(--brand-dark)]">{item.label}</span>
-                      {item.badge ? (
-                        <span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[color:var(--brand-accent)] text-white text-[10px] font-bold flex items-center justify-center">{item.badge}</span>
-                      ) : null}
-                    </Link>
-                  ))}
-                </div>
               )}
 
               <div className="flex items-center border border-[color:var(--brand-dark)]/15 bg-white rounded-lg mb-4 focus-within:border-[color:var(--brand-accent)] transition-colors">
@@ -459,7 +426,7 @@ export function SiteHeader() {
                             key={`${n.to}-${n.label}`}
                             href={n.to}
                             onClick={() => setOpen(false)}
-                            className="group flex items-center justify-between py-2.5 px-3 -mx-3 rounded-md text-[15px] text-[color:var(--brand-dark)]/85 hover:bg-white/70 hover:text-[color:var(--brand-accent)] hover:pl-4 transition-all duration-200"
+                            className="group flex items-center justify-between py-2.5 px-3 -mx-3 rounded-md text-base font-medium text-[color:var(--brand-dark)]/85 hover:bg-white/70 hover:text-[color:var(--brand-accent)] hover:pl-4 transition-all duration-200"
                           >
                             <span>{n.label}</span>
                             <FiChevronRight size={14} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
