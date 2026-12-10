@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { COL, fsAdd } from "@/lib/db/firestore";
+import { useServerFn } from "@tanstack/react-start";
+import { subscribeNewsletter } from "@/lib/newsletter.functions";
+import { newsletterSchema } from "@/lib/newsletter";
 import { detectCity, geolocationPermission, rememberCity } from "@/lib/geo";
 import { useBrand } from "@/lib/brand";
 import { logPopupEvent } from "@/lib/popup-analytics";
@@ -9,6 +11,8 @@ const SUB_KEY = "tf_welcome_subscribed";
 const SESSION_KEY = "tf_welcome_session";
 
 export function WelcomeModal() {
+  const subscribe = useServerFn(subscribeNewsletter);
+  const submitting = useRef(false);
   const popup = useBrand().welcome_popup;
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -102,20 +106,23 @@ export function WelcomeModal() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setStatus("loading");
-    const code = popup.discount_code;
-    const normalizedEmail = email.trim().toLowerCase();
-    try {
-      // Subscribers are write-only for the public, so we never read before writing.
-      await fsAdd(COL.newsletterSubscribers, {
-        email: normalizedEmail,
-        city,
-        source: "welcome_popup",
-        discount_code: code,
-      });
-    } catch (e) {
+    if (submitting.current || subscribed.current) return;
+    const parsed = newsletterSchema.safeParse({ email, city });
+    if (!parsed.success) {
       setStatus("error");
-      setMessage(e instanceof Error ? e.message : "Something went wrong");
+      setMessage("Please enter a valid email address (maximum 200 characters).");
+      return;
+    }
+    submitting.current = true;
+    setStatus("loading");
+    let code = "";
+    try {
+      const result = await subscribe({ data: parsed.data });
+      code = result.code;
+    } catch {
+      submitting.current = false;
+      setStatus("error");
+      setMessage("We couldn’t save your subscription. Please try again.");
       return;
     }
     subscribed.current = true;
@@ -158,6 +165,7 @@ export function WelcomeModal() {
                 <input
                   required
                   type="email"
+                  maxLength={200}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"

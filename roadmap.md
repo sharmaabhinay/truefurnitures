@@ -1,5 +1,11 @@
 # Roadmap — fix issues from test report (Oct 2026)
 
+# Deep security review — December 2026
+- [ ] Audit secrets, protected actions, payment totals and repeated popup submissions; fix confirmed vulnerabilities and add regression tests.
+- [ ] Verify browser access denial and subscription submission/readback without leaving test data.
+- [ ] Review dependency fixes and document remaining advisories.
+- [ ] Review the background deep scan when its completion notice arrives.
+
 # Header comment 4d127203-84ca-4f95-a5a4-a33528c2222f
 - [x] Consolidate Room Advisor, Hire a Carpenter, Contact and Design Yours into one three-second upward-rotating link and restore a responsive frosted-glass header.
 - [x] Verify all four rotating destinations, actual navigation, hover/focus pause, menu access, reduced-motion behavior and nine viewport widths (320–1920px) without overflow or page errors; nine regression checks pass and preview build OK. Reply to the comment.
