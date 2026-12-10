@@ -45,3 +45,4 @@
 - Customer-home submissions use server-only Firestore access and validated Cloudinary image uploads; require a delivered owner order and consent, and publish only after staff moderation to prevent spoofed purchase claims or unreviewed photos.
 - Keep dashboard presentation separate from protected reads, using scoped analytics tokens and responsive order rows; this allows layout checks without fabricating live store data or changing business calculations.
 - The storefront header renders saved navigation in one row and reveals links by width with CSS breakpoints; every link stays in the menu so hidden links remain reachable.
+- Mount one staff-gated new-order watcher under the root auth provider; it announces only orders created after the page opened so old orders never re-alert.
