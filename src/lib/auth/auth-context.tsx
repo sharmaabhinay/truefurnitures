@@ -66,7 +66,6 @@ async function ensureProfile(user: User): Promise<Profile> {
     email: user.email,
     full_name: existing?.full_name ?? user.displayName ?? "",
     phone: existing?.phone ?? user.phoneNumber ?? null,
-    phone_verified: existing?.phone_verified ?? false,
     avatar_url: existing?.avatar_url ?? user.photoURL ?? null,
     created_at: existing?.created_at ?? new Date().toISOString(),
     last_login_at: new Date().toISOString(),

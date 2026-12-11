@@ -48,13 +48,19 @@ service cloud.firestore {
       allow read: if resource.data.approved == true || isStaff() || isSelf(resource.data.user_id);
       allow create: if isStaff()
                     || (isSelf(request.resource.data.user_id) && request.resource.data.approved == false);
-      allow update, delete: if isStaff() || isSelf(resource.data.user_id);
+      allow update: if isStaff() || (isSelf(resource.data.user_id)
+                    && request.resource.data.user_id == resource.data.user_id
+                    && request.resource.data.approved == false);
+      allow delete: if isStaff() || isSelf(resource.data.user_id);
     }
 
     // ---- Per-customer data ----
     match /profiles/{uid} {
       allow read: if isSelf(uid) || isStaff();
-      allow create, update: if isSelf(uid) || isStaff();
+      allow create: if (isSelf(uid) || isStaff())
+                    && !request.resource.data.keys().hasAny(['phone_verified', 'phone_verified_at', 'role', 'roles']);
+      allow update: if (isSelf(uid) || isStaff())
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['phone_verified', 'phone_verified_at', 'role', 'roles']);
       allow delete: if false;
     }
 
@@ -64,20 +70,23 @@ service cloud.firestore {
     }
 
     match /user_addresses/{id} {
-      allow read, update, delete: if isSelf(resource.data.user_id) || isStaff();
+      allow read, delete: if isSelf(resource.data.user_id) || isStaff();
+      allow update: if isStaff() || (isSelf(resource.data.user_id) && request.resource.data.user_id == resource.data.user_id);
       allow create: if isSelf(request.resource.data.user_id);
     }
 
     match /orders/{id} {
       allow read: if isSelf(resource.data.user_id) || isStaff();
-      allow create: if isSelf(request.resource.data.user_id) || isStaff();
+      allow create: if isStaff(); // Customer totals are calculated by the server.
       allow update: if isStaff();
       allow delete: if false;
     }
 
     match /order_status_history/{id} {
       allow read: if isStaff() || isSelf(resource.data.user_id);
-      allow create: if isStaff() || isSelf(request.resource.data.user_id);
+      allow create: if isStaff() || (isSelf(request.resource.data.user_id)
+                    && request.resource.data.status in ['cancellation_requested', 'refund_requested']
+                    && get(/databases/$(database)/documents/orders/$(request.resource.data.order_id)).data.user_id == request.auth.uid);
       allow update, delete: if false;
     }
 
@@ -123,18 +132,22 @@ service cloud.firestore {
     }
 
     match /saved_designs/{id} {
-      // Anyone holding the share link may view that single design.
-      allow read: if isStaff() || isSelf(resource.data.user_id)
-                  || resource.data.share_token is string;
+      // Shared links use a server-side token lookup with a safe projection.
+      allow read: if isStaff() || isSelf(resource.data.user_id);
       allow create: if isSelf(request.resource.data.user_id);
-      allow update, delete: if isSelf(resource.data.user_id) || isStaff();
+      allow update: if isStaff() || (isSelf(resource.data.user_id) && request.resource.data.user_id == resource.data.user_id);
+      allow delete: if isSelf(resource.data.user_id) || isStaff();
     }
 
     match /customer_messages/{id} {
       allow read: if isStaff() || isSelf(resource.data.customer_id);
-      allow create: if isStaff() || isSelf(request.resource.data.customer_id);
+      allow create: if isStaff() || (isSelf(request.resource.data.customer_id)
+                    && request.resource.data.sender_id == request.auth.uid
+                    && request.resource.data.sender_role == 'customer'
+                    && request.resource.data.body is string && request.resource.data.body.size() <= 2000);
       // Customers may only flip their own thread's read receipt.
-      allow update: if isStaff() || isSelf(resource.data.customer_id);
+      allow update: if isStaff() || (isSelf(resource.data.customer_id)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read_at', 'updated_at']));
       allow delete: if false;
     }
 
@@ -161,9 +174,7 @@ service cloud.firestore {
 
     match /newsletter_subscribers/{id} {
       allow read: if isStaff();
-      allow create: if request.resource.data.email is string
-                    && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
-                    && request.resource.data.email.size() <= 200;
+      allow create: if false; // Validated, deduplicated server-only subscription.
       allow update, delete: if isStaff();
     }
 

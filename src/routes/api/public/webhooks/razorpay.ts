@@ -1,7 +1,7 @@
 import { DEPOSIT_PAID_STATUS } from "@/lib/deposit-build";
 import { createFileRoute } from "@tanstack/react-router";
 import { createHmac, timingSafeEqual } from "crypto";
-import { sendOrderConfirmationEmail, sendDepositStatusNotification } from "@/lib/email.functions";
+
 
 // Razorpay webhook: https://razorpay.com/docs/webhooks/
 // Signature: HMAC-SHA256(raw_body, webhook_secret) sent in X-Razorpay-Signature.
@@ -36,6 +36,7 @@ export const Route = createFileRoute("/api/public/webhooks/razorpay")({
         const rzpOrderId: string | undefined = paymentEntity?.order_id;
         const rzpPaymentId: string | undefined = paymentEntity?.id;
 
+        const { sendOrderConfirmationEmailInternal, sendDepositStatusNotificationInternal } = await import("@/lib/email-notifications.server");
         const { adminGetDoc, adminSetDoc, adminQuery } = await import(
           "@/lib/firebase-admin.server"
         );
@@ -75,12 +76,10 @@ export const Route = createFileRoute("/api/public/webhooks/razorpay")({
               { field: "razorpay_order_id", value: rzpOrderId },
             ])) as Array<Record<string, unknown> & { id: string }>;
             for (const row of failedOrders) {
-              await sendDepositStatusNotification({
-                data: {
+              await sendDepositStatusNotificationInternal({
                   orderId: row.id,
                   state: event === "payment.failed" ? "failed" : "pending",
                   reason: (paymentEntity?.error_description as string | undefined) ?? null,
-                },
               });
             }
           } catch (e) {
@@ -141,8 +140,8 @@ export const Route = createFileRoute("/api/public/webhooks/razorpay")({
 
         for (const id of confirmedIds) {
           try {
-            await sendOrderConfirmationEmail({ data: { orderId: id } });
-            await sendDepositStatusNotification({ data: { orderId: id, state: "paid" } });
+            await sendOrderConfirmationEmailInternal({ orderId: id });
+            await sendDepositStatusNotificationInternal({ orderId: id, state: "paid" });
           } catch (e) {
             console.error("[razorpay-webhook] email failed", id, e);
           }

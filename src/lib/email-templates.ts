@@ -1,3 +1,5 @@
+import { escapeEmailText } from "./notification-security";
+
 export const SITE_URL = "https://project--457d33ec-429c-4ee3-b069-5856f6428284.lovable.app";
 
 export type Brand = {
@@ -85,7 +87,7 @@ export function shell(brand: Brand, eyebrow: string, inner: string) {
 }
 
 export function welcomeHtml(brand: Brand, name?: string | null) {
-  const greeting = name ? `Hi ${name.split(" ")[0]},` : "Hello,";
+  const greeting = name ? `Hi ${escapeEmailText(name.split(" ")[0] ?? "")},` : "Hello,";
   return shell(
     brand,
     "Welcome to the Atelier",
@@ -115,6 +117,10 @@ export function orderHtml(
     eta?: string | null;
   },
 ) {
+  o = { ...o, id: encodeURIComponent(o.id), name: o.name ? escapeEmailText(o.name) : null,
+    orderNumber: o.orderNumber ? escapeEmailText(o.orderNumber) : null,
+    item: o.item ? escapeEmailText(o.item) : null, fabric: o.fabric ? escapeEmailText(o.fabric) : null,
+    city: o.city ? escapeEmailText(o.city) : null, eta: o.eta ? escapeEmailText(o.eta) : null };
   const first = o.name ? o.name.split(" ")[0] : "there";
   const short = o.orderNumber ?? o.id.slice(0, 8).toUpperCase();
   return shell(
@@ -190,6 +196,9 @@ export function statusHtml(
   args: { name?: string | null; orderNumber: string; status: string; note?: string | null; eta?: string | null; orderId: string },
 ) {
   const copy = STATUS_EMAIL_COPY[args.status];
+  args = { ...args, orderNumber: escapeEmailText(args.orderNumber),
+    name: args.name ? escapeEmailText(args.name) : null,
+    note: args.note ? escapeEmailText(args.note) : null, eta: args.eta ? escapeEmailText(args.eta) : null };
   const first = args.name ? args.name.split(" ")[0] : "there";
   return shell(
     brand,
@@ -209,8 +218,8 @@ export function statusHtml(
 
 /** Notification sent to a customer when the studio replies in chat. */
 export function messageReplyHtml(brand: Brand, args: { name?: string | null; body: string }) {
-  const greeting = args.name ? `Hi ${args.name.split(" ")[0]},` : "Hello,";
-  const safe = args.body.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const greeting = args.name ? `Hi ${escapeEmailText(args.name.split(" ")[0] ?? "")},` : "Hello,";
+  const safe = escapeEmailText(args.body);
   return shell(
     brand,
     "New message",
@@ -235,6 +244,8 @@ export function depositStatusHtml(
   },
 ) {
   const first = args.name ? args.name.split(" ")[0] : "there";
+  args = { ...args, orderNumber: escapeEmailText(args.orderNumber), orderId: encodeURIComponent(args.orderId),
+    reason: args.reason ? escapeEmailText(args.reason) : null };
   const heading =
     args.state === "paid"
       ? "Deposit received"
@@ -329,8 +340,8 @@ export function quoteStatusHtml(
   args: { name?: string | null; status: string; note?: string | null },
 ) {
   const copy = QUOTE_STATUS_COPY[args.status] ?? QUOTE_STATUS_COPY['reminder']!;
-  const first = args.name ? args.name.split(" ")[0] : "there";
-  const safeNote = args.note ? args.note.replace(/</g, "&lt;").replace(/>/g, "&gt;") : null;
+  const first = args.name ? escapeEmailText(args.name.split(" ")[0] ?? "") : "there";
+  const safeNote = args.note ? escapeEmailText(args.note) : null;
   return shell(
     brand,
     "Your enquiry",

@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { COL, fsFindOne, fsGet, where } from "@/lib/db/firestore";
+import { getSharedDesign } from "@/lib/shared-design.functions";
 import { formatINR } from "@/lib/format";
 
 const Sofa3D = lazy(() => import("@/components/sofa-3d"));
@@ -39,15 +39,9 @@ export const Route = createFileRoute("/shared-design/$token")({
   // so the lookup must run in the browser rather than during SSR.
   ssr: false,
   loader: async ({ params }) => {
-    const design = await fsFindOne<SavedDesignDoc>(COL.savedDesigns, where("share_token", "==", params.token));
+    const design = await getSharedDesign({ data: { token: params.token } });
     if (!design) throw notFound();
-    const sofa = design.sofa_id ? await fsGet<{ slug: string; name: string }>(COL.sofas, design.sofa_id) : null;
-    return {
-      id: design.id,
-      name: design.name,
-      config: design.config,
-      sofa: sofa ? { slug: sofa.slug, name: sofa.name } : null,
-    } as SharedDesign;
+    return design as SharedDesign;
   },
   head: ({ loaderData }) => ({
     meta: [

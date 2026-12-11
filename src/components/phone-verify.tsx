@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { OtpInput } from "@/components/otp-input";
 import { useAuth } from "@/lib/auth/auth-context";
-import { COL, fsSet } from "@/lib/db/firestore";
+import { useServerFn } from "@tanstack/react-start";
+import { syncVerifiedPhone } from "@/lib/phone-verification.functions";
 
 type Props = {
   phone: string;
@@ -19,6 +20,7 @@ function normalise(p: string) {
 
 /** Mandatory phone OTP gate (Firebase phone auth) before an order can be placed. */
 export function PhoneVerify({ phone, verified, onVerified }: Props) {
+  const syncPhone = useServerFn(syncVerifiedPhone);
   const { user } = useAuth();
   const [stage, setStage] = useState<"idle" | "sending" | "code" | "verifying">("idle");
   const [code, setCode] = useState("");
@@ -65,8 +67,9 @@ export function PhoneVerify({ phone, verified, onVerified }: Props) {
       setStage("idle");
       const code = (err as { code?: string })?.code ?? "";
       if (code === "auth/provider-already-linked") {
-        // Already verified on this account — nothing more to do.
-        await markVerified();
+        try { await markVerified(); } catch {
+          toast.error("The linked number does not match. Enter your verified account number.");
+        }
         return;
       }
       toast.error(err instanceof Error ? err.message : "Could not send OTP");
@@ -76,11 +79,9 @@ export function PhoneVerify({ phone, verified, onVerified }: Props) {
   const markVerified = async () => {
     const e164 = normalise(phone);
     if (user?.uid) {
-      await fsSet(COL.profiles, user.uid, {
-        phone: e164,
-        phone_verified: true,
-        phone_verified_at: new Date().toISOString(),
-      }).catch(() => {});
+      await syncPhone({ data: { phone: e164 } });
+    } else {
+      throw new Error("Sign in before verifying your number.");
     }
     toast.success("Phone number verified");
     onVerified(e164);
@@ -96,11 +97,6 @@ export function PhoneVerify({ phone, verified, onVerified }: Props) {
     } catch (err) {
       console.error(err);
       const code = (err as { code?: string })?.code ?? "";
-      if (code === "auth/credential-already-in-use" || code === "auth/provider-already-linked") {
-        // The number already belongs to this customer — treat as verified.
-        await markVerified();
-        return;
-      }
       setError(true);
       setStage("code");
       toast.error("Incorrect or expired OTP. Try again.");

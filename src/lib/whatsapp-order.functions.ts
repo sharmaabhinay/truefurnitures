@@ -9,6 +9,8 @@ export const submitWhatsappOrderRequest = createServerFn({ method: "POST" })
   .inputValidator((v: unknown) => whatsappOrderRequestSchema.parse(v))
   .handler(async ({ data, context }) => {
     const { adminGetDoc, adminTransaction } = await import("./firebase-admin.server");
+    const { requireCheckoutPhone } = await import("./phone-verification.server");
+    await requireCheckoutPhone(context.userId, data.phone);
     const sofa = await adminGetDoc("sofas", data.sofaId);
     if (!sofa || !isProductLive(sofa)) {
       throw new Error("That sofa is currently unavailable. Please pick another model.");

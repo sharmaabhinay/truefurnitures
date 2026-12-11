@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useAuth } from "@/lib/auth/auth-context";
+import { safeInternalDestination } from "@/lib/safe-navigation";
 
 // NOTE: Supabase's `auth.oauth` consent API (getAuthorizationDetails /
 // approveAuthorization / denyAuthorization) has no Firebase equivalent.
@@ -20,6 +21,14 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
     redirect_uri: typeof s.redirect_uri === "string" ? s.redirect_uri : "",
   }),
   component: Consent,
+  head: () => ({ meta: [
+    { title: "Account connection consent — True Furniture's" },
+    { name: "description", content: "Review account connection requests for True Furniture's." },
+    { property: "og:title", content: "Account connection consent — True Furniture's" },
+    { property: "og:description", content: "Review your account connection request." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
 });
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -62,6 +71,9 @@ function Consent() {
     }
     try {
       const target = new URL(search.redirect_uri);
+      if (target.origin !== window.location.origin || !safeInternalDestination(target.pathname + target.search + target.hash)) {
+        throw new Error("External authorization returns are not configured");
+      }
       currentParams.forEach((value, key) => target.searchParams.set(key, value));
       target.searchParams.set("approved", String(approve));
       window.location.href = target.toString();

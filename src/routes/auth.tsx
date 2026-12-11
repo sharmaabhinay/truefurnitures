@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { useAuth } from "@/lib/auth/auth-context";
 import { COL, fsSet } from "@/lib/db/firestore";
 import { sendWelcomeEmail } from "@/lib/email.functions";
+import { safeInternalDestination } from "@/lib/safe-navigation";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } =>
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in or create your True Furniture's account to save designs, place reservations, and track your bespoke sofa order." },
       { property: "og:title", content: "Sign in — True Furniture's" },
       { property: "og:description", content: "Access your account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Auth,
@@ -23,7 +26,7 @@ export const Route = createFileRoute("/auth")({
 
 // Only same-origin relative paths may be used as a post-login destination.
 function safeNext(next?: string) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+  return safeInternalDestination(next);
 }
 
 function Auth() {
