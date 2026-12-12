@@ -5,11 +5,12 @@ import { isProductLive } from "@/lib/availability";
 import { AI_DISABLED_MESSAGE } from "./ai-features";
 
 export const askCustomerAi = createServerFn({ method: "POST" })
+  .middleware([requireFirebaseAuth])
   .inputValidator((value: unknown) => aiInput.parse(value))
-  .handler(async ({ data }): Promise<AiResult> => {
+  .handler(async ({ data, context }): Promise<AiResult> => {
     if (isAdminAi(data.task)) return { text: "", error: "This AI action requires staff access." };
     const { requireAiSession, recordAiOutcome } = await import("./ai-usage.server");
-    const session = await requireAiSession(data.sessionId, data.task);
+    const session = await requireAiSession(data.sessionId, data.task, context.userId);
     const { isAiFeatureEnabled } = await import("./ai-features.server");
     if (!await isAiFeatureEnabled(data.task)) {
       await recordAiOutcome(session.id, "blocked");

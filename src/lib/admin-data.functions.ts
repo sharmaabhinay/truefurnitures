@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { aggregateProductAnalytics, analyticsWindow, matchesProduct } from "@/lib/product-analytics";
 import { requireFirebaseAuth } from "@/lib/auth/firebase-auth-middleware";
+import { manufacturerInputSchema } from "./manufacturer-schema";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any> & { id: string };
@@ -418,11 +419,7 @@ export const listAdminManufacturers = createServerFn({ method: "GET" })
 /** Staff-only create/update of a manufacturer record. */
 export const saveAdminManufacturer = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .validator((d: unknown) =>
-    z
-      .object({ id: z.string().optional(), data: z.record(z.string(), z.unknown()) })
-      .parse(d),
-  )
+  .validator((d: unknown) => manufacturerInputSchema.parse(d))
   .handler(async ({ context, data }) => {
     await staffOnly(context.role, context.userId);
     const { adminSetDoc, adminAddDoc } = await import("@/lib/firebase-admin.server");

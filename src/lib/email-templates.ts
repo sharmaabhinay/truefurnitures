@@ -243,7 +243,7 @@ export function depositStatusHtml(
     reason?: string | null;
   },
 ) {
-  const first = args.name ? args.name.split(" ")[0] : "there";
+  const first = args.name ? escapeEmailText(args.name.split(" ")[0] ?? "") : "there";
   args = { ...args, orderNumber: escapeEmailText(args.orderNumber), orderId: encodeURIComponent(args.orderId),
     reason: args.reason ? escapeEmailText(args.reason) : null };
   const heading =

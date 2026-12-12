@@ -6,6 +6,7 @@ import type { AiUsageRow } from "./ai-usage";
 import { AI_DISABLED_MESSAGE } from "./ai-features";
 
 export const openAiSession = createServerFn({ method: "POST" })
+  .middleware([requireFirebaseAuth])
   .inputValidator((v: unknown) => z.object({ task: z.enum(["finder", "question", "description", "reply", "design", "room"]), guestId: z.string().uuid() }).parse(v))
   .handler(async ({ data }) => {
     const { verifyIdToken, adminGetDoc, adminSetDoc } = await import("./firebase-admin.server");
@@ -28,11 +29,13 @@ export const openAiSession = createServerFn({ method: "POST" })
 
 /** Opaque session IDs grant only bounded timing updates, never reads or identity changes. */
 export const updateAiSession = createServerFn({ method: "POST" })
+  .middleware([requireFirebaseAuth])
   .inputValidator((v: unknown) => z.object({ id: z.string().uuid(), close: z.boolean() }).parse(v))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { adminTransaction } = await import("./firebase-admin.server");
     await adminTransaction(async tx => {
       const row = await tx.get("ai_usage", data.id);
+      if (row && row['user_id'] !== context.userId) throw new Error("Forbidden");
       if (!row || row['closed']) return;
       const gap = Math.max(0, (Date.now() - Date.parse(String(row['last_seen']))) / 1000);
       tx.set("ai_usage", data.id, { seconds: Number(row['seconds'] ?? 0) + Math.min(120, Math.round(gap)), last_seen: new Date().toISOString(), closed: data.close || gap > 120 });

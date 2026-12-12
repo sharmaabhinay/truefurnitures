@@ -11,6 +11,7 @@ import {
   sendSms,
   shell,
 } from "@/lib/email-templates";
+import { verifiedNotificationEmail } from "./notification-security.server";
 
 export async function sendWelcomeEmailInternal(data: { email: string; name?: string | null }) {
     if (!data.email) return { sent: false as const, error: "no_email" };
@@ -26,7 +27,7 @@ export async function sendOrderConfirmationEmailInternal(data: { orderId: string
     const profile = order['user_id']
       ? await adminGetDoc("profiles", String(order['user_id']))
       : null;
-    const email = typeof profile?.['email'] === "string" ? (profile['email'] as string) : null;
+    const email = typeof order['user_id'] === "string" ? await verifiedNotificationEmail(order['user_id']) : null;
     if (!email) return { sent: false as const, error: "no_email" };
     const sofa = (order.sofa_snapshot ?? {}) as { name?: string; quantity?: number };
     const fabric = (order.fabric_snapshot ?? {}) as { name?: string };
@@ -60,7 +61,7 @@ export async function sendOrderStatusEmailInternal(data: { orderId: string; stat
     const profile = order['user_id']
       ? await adminGetDoc("profiles", String(order['user_id']))
       : null;
-    const email = typeof profile?.['email'] === "string" ? (profile['email'] as string) : null;
+    const email = typeof order['user_id'] === "string" ? await verifiedNotificationEmail(order['user_id']) : null;
     if (!email) return { sent: false as const, error: "no_email" };
     const orderNumber = (order['order_number'] as string | null) ?? order.id.slice(0, 8).toUpperCase();
     return sendResend(
@@ -82,7 +83,7 @@ export async function sendMessageReplyEmailInternal(data: { customerId: string; 
     const { adminGetDoc } = await import("@/lib/firebase-admin.server");
     const brand = await getBrand();
     const profile = await adminGetDoc("profiles", data.customerId);
-    const email = typeof profile?.['email'] === "string" ? (profile['email'] as string) : null;
+    const email = await verifiedNotificationEmail(data.customerId);
     if (!email) return { sent: false as const, error: "no_email" };
     return sendResend(
       email,
@@ -107,7 +108,7 @@ export async function sendDepositStatusNotificationInternal(data: { orderId: str
         : Math.round(total * 0.2);
     const balance = Number(order['balance_due']) || Math.max(0, total - amount);
 
-    const email = typeof profile?.['email'] === "string" ? (profile['email'] as string) : null;
+    const email = typeof order['user_id'] === "string" ? await verifiedNotificationEmail(order['user_id']) : null;
     let emailResult: { sent: boolean; error?: string } = { sent: false, error: "no_email" };
     if (email) {
       emailResult = await sendResend(

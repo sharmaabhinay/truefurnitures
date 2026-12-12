@@ -46,3 +46,5 @@
 - Keep dashboard presentation separate from protected reads, using scoped analytics tokens and responsive order rows; this allows layout checks without fabricating live store data or changing business calculations.
 - The storefront header renders saved navigation in one row and reveals links by width with CSS breakpoints; every link stays in the menu so hidden links remain reachable.
 - Mount one staff-gated new-order watcher under the root auth provider; it announces only orders created after the page opened so old orders never re-alert.
+- Checkout derives allowlisted prices from catalogue rows in its transaction, and phone ownership from the auth provider; browser totals and profile flags never grant value or verification.
+- Subscription writes use normalized-email transaction keys; shared designs expose token-scoped projections; AI sessions require their signed-in owner; notification RPCs authorize owners or staff and use server-only helpers for signed webhooks; email text and CSV cells are escaped to prevent injection.

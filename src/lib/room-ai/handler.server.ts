@@ -16,13 +16,14 @@ export async function handleRoomAdvisor(request: Request) {
   }
   try {
     if (request.headers.get("origin") !== new URL(request.url).origin) return fail("Open the advisor on this website to continue.", 403);
+    const bearer = request.headers.get("authorization");
+    const user = bearer?.startsWith("Bearer ") ? await verifyIdToken(bearer.slice(7)).catch(() => null) : null;
+    if (!user) return fail("Sign in to use the room-photo advisor.", 401);
     if (Number(request.headers.get("content-length")) > 5 * 1024 * 1024 + 16000) return fail("Choose a room photo up to 5 MB.", 413);
     const form = await request.formData();
     const parsed = roomRequest.safeParse({ description: form.get("description"), preferences: form.get("preferences") ?? "", budget: form.get("budget") ? Number(form.get("budget")) : null, sessionId: form.get("sessionId") });
     if (!parsed.success) return fail("Describe your room in at least 10 characters and check your budget.", 400);
-    const bearer = request.headers.get("authorization");
-    const user = bearer?.startsWith("Bearer ") ? await verifyIdToken(bearer.slice(7)) : null;
-    const session = await requireAiSession(parsed.data.sessionId, "room", user?.uid);
+    const session = await requireAiSession(parsed.data.sessionId, "room", user.uid);
     sessionId = session.id;
     if (!await isAiFeatureEnabled("room")) { await outcome("blocked"); return fail("The room-photo advisor has been disabled by the admin.", 403); }
     const blocked = await adminGetDoc("site_settings", "room-ai-access");

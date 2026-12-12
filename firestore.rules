@@ -58,7 +58,8 @@ service cloud.firestore {
     match /profiles/{uid} {
       allow read: if isSelf(uid) || isStaff();
       allow create: if (isSelf(uid) || isStaff())
-                    && !request.resource.data.keys().hasAny(['phone_verified', 'phone_verified_at', 'role', 'roles']);
+                    && !request.resource.data.keys().hasAny(['phone_verified_at', 'role', 'roles'])
+                    && (!request.resource.data.keys().hasAny(['phone_verified']) || request.resource.data.phone_verified == false);
       allow update: if (isSelf(uid) || isStaff())
                     && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['phone_verified', 'phone_verified_at', 'role', 'roles']);
       allow delete: if false;

@@ -9,10 +9,13 @@ import { openAiSession, updateAiSession } from "@/lib/ai-usage.functions";
 import { isAdminAi, type AiInput } from "@/lib/ai-contract";
 import { getAiFeatures } from "@/lib/ai-features.functions";
 import { AI_FEATURES_KEY, AI_DISABLED_MESSAGE } from "@/lib/ai-features";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/lib/auth/auth-context";
 
 export function AiTool({ task, label, slug, facts, onApply }: {
   task: AiInput["task"]; label: string; slug?: string; facts?: string; onApply?: (text: string) => void;
 }) {
+  const { user } = useAuth();
   const readFeatures = useServerFn(getAiFeatures);
   const features = useQuery({ queryKey: AI_FEATURES_KEY, queryFn: () => readFeatures(), staleTime: 30_000, refetchInterval: 60_000 });
   const enabled = !features.error && features.data?.[task] === true;
@@ -73,7 +76,7 @@ export function AiTool({ task, label, slug, facts, onApply }: {
     } finally { setBusy(false); }
   }
   return <>
-    {enabled && <Button type="button" variant="outline" onClick={() => void show()} className="my-3 max-w-full"><Sparkles />{label}</Button>}
+    {enabled && (user ? <Button type="button" variant="outline" onClick={() => void show()} className="my-3 max-w-full"><Sparkles />{label}</Button> : <Button asChild variant="outline" className="my-3 max-w-full"><Link to="/auth"><Sparkles />Sign in for {label}</Link></Button>)}
     <Dialog open={open} onOpenChange={(next) => { if (!busy && !starting) setOpen(next); }}>
       <DialogContent className="max-h-[85dvh] overflow-y-auto bg-background text-foreground">
         <DialogHeader><DialogTitle>{label}</DialogTitle></DialogHeader>

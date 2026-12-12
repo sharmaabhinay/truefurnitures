@@ -43,7 +43,7 @@ export function RoomAdvisor() {
     setPhoto(file); setError(""); setResult(null);
   }
   async function recommend() {
-    if (!photo || !enabled || busy) return;
+    if (!user || !photo || !enabled || busy) return;
     setBusy(true); setError(""); setResult(null); setReasoning("");
     const controller = new AbortController(); abort.current = controller;
     let id: string | null = null;
@@ -102,7 +102,7 @@ export function RoomAdvisor() {
           <div><label htmlFor="room-space" className="mb-2 block text-sm font-medium">Tell us about your space</label><textarea id="room-space" required minLength={10} maxLength={2000} rows={4} disabled={busy} value={description} onChange={e => setDescription(e.target.value)} placeholder="Room measurements, where the sofa will go, seating needs…" className="w-full rounded-md border border-input bg-background p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" /></div>
           <div><label htmlFor="room-preferences" className="mb-2 block text-sm font-medium">Your preferences</label><textarea id="room-preferences" rows={3} maxLength={1000} disabled={busy} value={preferences} onChange={e => setPreferences(e.target.value)} placeholder="Favourite colours, fabric, style, pets or children…" className="w-full rounded-md border border-input bg-background p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" /></div>
           <div><label htmlFor="room-budget" className="mb-2 block text-sm font-medium">Budget in ₹ <span className="font-normal text-muted-foreground">(optional)</span></label><input id="room-budget" type="number" min={1} max={10000000} disabled={busy} value={budget} onChange={e => setBudget(e.target.value)} placeholder="60000" className="w-full rounded-md border border-input bg-background p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" /></div>
-          <div className="flex flex-wrap gap-3"><Button type="submit" disabled={busy || !photo || description.trim().length < 10 || !enabled}>{busy ? <LoaderCircle className="motion-safe:animate-spin" /> : <Sparkles />}{busy ? "Finding your match…" : "Find matching sofas"}</Button>{busy && <Button type="button" variant="outline" onClick={() => abort.current?.abort()}><Square />Stop</Button>}</div>
+          <div className="flex flex-wrap gap-3">{user ? <Button type="submit" disabled={busy || !photo || description.trim().length < 10 || !enabled}>{busy ? <LoaderCircle className="motion-safe:animate-spin" /> : <Sparkles />}{busy ? "Finding your match…" : "Find matching sofas"}</Button> : <Button asChild><Link to="/auth" search={{ next: "/room-advisor" }}><Sparkles />Sign in for room advice</Link></Button>}{busy && <Button type="button" variant="outline" onClick={() => abort.current?.abort()}><Square />Stop</Button>}</div>
           {!enabled && <p role="status" className="text-sm text-muted-foreground">{features.isPending ? "Checking advisor availability…" : features.error ? "Advisor settings are unavailable. Please try later." : "The room-photo advisor is currently disabled."}</p>}
           {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
           <p className="text-xs leading-relaxed text-muted-foreground">Photo-based styling is not a fit guarantee. Confirm room and access measurements, availability and final customization prices with our team.</p>

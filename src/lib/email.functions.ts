@@ -22,6 +22,8 @@ export const sendWelcomeEmail = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const security = await import("./notification-security.server");
     if (!context.email || data.email.toLowerCase() !== context.email.toLowerCase()) throw new Error("Forbidden");
+    const verified = await security.verifiedNotificationEmail(context.userId);
+    if (!verified || verified.toLowerCase() !== data.email.toLowerCase()) return { sent: false as const, error: "Verify your account email first" };
     const { sendWelcomeEmailInternal } = await import("./email-notifications.server");
     return sendWelcomeEmailInternal(data);
   });
