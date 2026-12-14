@@ -1,10 +1,13 @@
 # Roadmap — fix issues from test report (Oct 2026)
 
 # Deep security review — December 2026
-- [ ] Audit secrets, protected actions, payment totals and repeated popup submissions; fix confirmed vulnerabilities and add regression tests.
-- [ ] Verify browser access denial and subscription submission/readback without leaving test data.
-- [ ] Review dependency fixes and document remaining advisories.
-- [ ] Review the background deep scan when its completion notice arrives.
+- [x] Audit secrets, protected notification actions, checkout totals, phone verification, redirects, exports and repeated popup submissions; add security regression tests.
+- [x] Verify a real customer's admin denial and notification denial; six popup submissions across two sessions persist one row; anonymous room generation returns 401; remove test data. All 129 tests pass and preview build OK.
+- [x] Deploy tightened Firestore rules and read back the live release; document remaining risks in the security review.
+- [x] Review dependency patches and completed deep-scan findings; leave unresolved findings active.
+- [ ] Resolve parent-pinned dependency advisories — blocked pending compatible parent upgrades.
+- [ ] Define staff price/coupon approval separation — blocked pending the owner's business permission decision.
+- [ ] Harden staff remote-import file and destination validation — remaining implementation, not claimed fixed.
 
 # Header comment 4d127203-84ca-4f95-a5a4-a33528c2222f
 - [x] Consolidate Room Advisor, Hire a Carpenter, Contact and Design Yours into one three-second upward-rotating link and restore a responsive frosted-glass header.
