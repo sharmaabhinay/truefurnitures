@@ -66,7 +66,7 @@ export const uploadFromUrl = createServerFn({ method: "POST" })
     if (role !== "admin" && role !== "staff") throw new Error("Only staff can import files");
     const source = approvedImport(data.url);
     if (data.resourceType !== "auto" && data.resourceType !== source.kind) throw new Error("The requested media type does not match the link");
-    const download = await fetch(source.url, { redirect: "error", signal: AbortSignal.timeout(30000) });
+    const download = await fetch(source.url, { redirect: "manual", signal: AbortSignal.timeout(30000) });
     const bytes = await readBoundedMedia(download, source.limit);
     const mime = mediaMime(bytes, source.kind);
     const { cloudName, apiKey, apiSecret } = cloudinaryCreds();

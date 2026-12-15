@@ -8,6 +8,8 @@ export const submitWhatsappOrderRequest = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
   .inputValidator((v: unknown) => whatsappOrderRequestSchema.parse(v))
   .handler(async ({ data, context }) => {
+    const { requireCustomerPurchase } = await import("./staff-purchase.server");
+    await requireCustomerPurchase(context.userId, context.role);
     const { adminGetDoc, adminTransaction } = await import("./firebase-admin.server");
     const { requireCheckoutPhone } = await import("./phone-verification.server");
     await requireCheckoutPhone(context.userId, data.phone);

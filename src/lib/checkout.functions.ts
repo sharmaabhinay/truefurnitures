@@ -7,6 +7,8 @@ export const placeCheckoutOrders = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
   .inputValidator((v: unknown) => checkoutInputSchema.parse(v))
   .handler(async ({ data, context }) => {
+    const { requireCustomerPurchase } = await import("./staff-purchase.server");
+    await requireCustomerPurchase(context.userId, context.role);
     const { adminTransaction, adminQuery } = await import("./firebase-admin.server");
     const { checkCustomerCoupon } = await import("./coupon.server");
     const { requireCheckoutPhone } = await import("./phone-verification.server");

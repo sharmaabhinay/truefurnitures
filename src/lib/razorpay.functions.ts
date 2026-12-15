@@ -11,6 +11,8 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
     z.object({ orderIds: z.array(z.string().min(1)).min(1).max(50) }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    const { requireCustomerPurchase } = await import("./staff-purchase.server");
+    await requireCustomerPurchase(context.userId, context.role);
     const { userId } = context;
     const { adminGetDoc, adminSetDoc } = await import("@/lib/firebase-admin.server");
     const keyId = process.env.RAZORPAY_KEY_ID;

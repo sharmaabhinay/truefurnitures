@@ -2,6 +2,8 @@ import { adminGetDoc, adminQuery } from "./firebase-admin.server";
 import { evaluateCoupon, type CouponRule, type CouponLine } from "./coupon-rules";
 
 export async function checkCustomerCoupon(code: string, userId: string, lines: CouponLine[], supplied?: CouponRule & { id: string }) {
+  const { requireCustomerPurchase } = await import("./staff-purchase.server");
+  await requireCustomerPurchase(userId);
   const rows = supplied ? [supplied] : await adminQuery("coupons", [{ field: "code", value: code.toUpperCase() }], { limit: 1 });
   const coupon = (rows[0] ?? null) as (CouponRule & { id: string }) | null;
   if (!coupon) return { ok: false as const, error: "Invalid or inactive coupon" };
