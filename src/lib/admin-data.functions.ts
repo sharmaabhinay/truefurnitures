@@ -378,7 +378,7 @@ export const getProductAnalytics = createServerFn({ method: "GET" })
     const { start } = analyticsWindow(data.range, new Date());
     const meta: ReadMeta = {};
     const [sofa, events, orders, carts] = await Promise.all([
-      adminGetDoc("sofas", id).catch((e) => { throw new Error(friendlyReadError("this product", e)); }),
+      adminGetDoc("sofas", id).catch((e) => { throw new Error(friendlyReadError(e)); }),
       safeQuery(adminQuery, "visitors", [{ field: "time", op: "GREATER_THAN_OR_EQUAL", value: start.toISOString() }], meta),
       safeQuery(adminQuery, "orders", [], meta),
       safeQuery(adminQuery, "carts", [], meta),
