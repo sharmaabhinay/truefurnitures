@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireFirebaseAuth } from "@/lib/auth/firebase-auth-middleware";
 import { canUploadToFolder } from "@/lib/upload-access";
+import { approvedImport, mediaMime, readBoundedMedia } from "@/lib/import-security";
 
 async function uploadRole(role: string, uid: string): Promise<string> {
   if (role === "admin" || role === "staff") return role;
@@ -47,9 +48,7 @@ export const signCloudinaryUpload = createServerFn({ method: "POST" })
   });
 
 /**
- * Imports a file into Cloudinary from a remote URL (admin file manager's
- * "upload by link"). Cloudinary fetches the URL itself, so the source server
- * only needs to be publicly reachable — no browser CORS issues.
+ * Imports validated, bounded media from approved CDNs without following redirects.
  */
 export const uploadFromUrl = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
@@ -65,20 +64,25 @@ export const uploadFromUrl = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const role = await uploadRole(context.role, context.userId);
     if (role !== "admin" && role !== "staff") throw new Error("Only staff can import files");
+    const source = approvedImport(data.url);
+    if (data.resourceType !== "auto" && data.resourceType !== source.kind) throw new Error("The requested media type does not match the link");
+    const download = await fetch(source.url, { redirect: "error", signal: AbortSignal.timeout(30000) });
+    const bytes = await readBoundedMedia(download, source.limit);
+    const mime = mediaMime(bytes, source.kind);
     const { cloudName, apiKey, apiSecret } = cloudinaryCreds();
-    if (!/^https?:\/\//i.test(data.url)) throw new Error("Only http(s) links can be imported");
     const timestamp = Math.floor(Date.now() / 1000);
     const params = `folder=${data.folder}&timestamp=${timestamp}`;
     const signature = await sha1Hex(params + apiSecret);
     const form = new FormData();
-    form.append("file", data.url);
+    form.append("file", new Blob([bytes as BlobPart], { type: mime }), source.kind === "image" ? "imported-image" : "imported-video");
     form.append("api_key", apiKey);
     form.append("timestamp", String(timestamp));
     form.append("signature", signature);
     form.append("folder", data.folder);
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${data.resourceType}/upload`, {
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${source.kind}/upload`, {
       method: "POST",
       body: form,
+      signal: AbortSignal.timeout(60000),
     });
     const json = (await res.json().catch(() => ({}))) as {
       secure_url?: string;

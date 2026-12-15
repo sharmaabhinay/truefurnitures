@@ -48,3 +48,4 @@
 - Mount one staff-gated new-order watcher under the root auth provider; it announces only orders created after the page opened so old orders never re-alert.
 - Checkout derives allowlisted prices from catalogue rows in its transaction, and phone ownership from the auth provider; browser totals and profile flags never grant value or verification.
 - Subscription writes use normalized-email transaction keys; shared designs expose token-scoped projections; AI sessions require their signed-in owner; notification RPCs authorize owners or staff and use server-only helpers for signed webhooks; email text and CSV cells are escaped to prevent injection.
+- Remote imports use approved HTTPS CDNs, no redirects, bounded downloads and media signatures before upload; this prevents arbitrary fetches and executable imports.

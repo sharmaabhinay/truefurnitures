@@ -24,12 +24,12 @@ const STALE_MAX_MS = 6 * 60 * 60_000;
 
 export type ReadMeta = { staleSince?: string };
 
-function friendlyReadError(col: string, e: unknown): string {
+function friendlyReadError(e: unknown): string {
   const msg = String((e as Error)?.message ?? e);
-  if (/RESOURCE_EXHAUSTED|quota|429/i.test(msg)) return `The database's daily read limit was reached while loading ${col}. Data will load again automatically once the limit resets.`;
-  if (/PERMISSION_DENIED|UNAUTHENTICATED|403|401|Firebase auth failed|Invalid character/i.test(msg)) return `The server could not access ${col} — the database credentials need checking.`;
-  if (/UNAVAILABLE|DEADLINE|503|504|fetch failed|timeout/i.test(msg)) return `The database was slow to respond while loading ${col}. Please try again.`;
-  return `Unable to read ${col}. Please try again.`;
+  if (/RESOURCE_EXHAUSTED|quota|429/i.test(msg)) return "The database's daily read limit was reached. Data will load again automatically once the limit resets.";
+  if (/PERMISSION_DENIED|UNAUTHENTICATED|403|401|Firebase auth failed|Invalid character/i.test(msg)) return "The requested data is temporarily unavailable. Please try again.";
+  if (/UNAVAILABLE|DEADLINE|503|504|fetch failed|timeout/i.test(msg)) return "The database was slow to respond. Please try again.";
+  return "Unable to load the requested data. Please try again.";
 }
 
 async function safeQuery(
@@ -60,7 +60,7 @@ async function safeQuery(
       if (meta) meta.staleSince = new Date(stale.at).toISOString();
       return stale.rows;
     }
-    throw new Error(friendlyReadError(col, lastError));
+    throw new Error(friendlyReadError(lastError));
   })();
   readCache.set(key, { at: Date.now(), data });
   return data;

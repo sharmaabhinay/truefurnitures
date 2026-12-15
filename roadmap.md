@@ -7,7 +7,7 @@
 - [x] Review dependency patches and completed deep-scan findings; leave unresolved findings active.
 - [ ] Resolve parent-pinned dependency advisories — blocked pending compatible parent upgrades.
 - [ ] Define staff price/coupon approval separation — blocked pending the owner's business permission decision.
-- [ ] Harden staff remote-import file and destination validation — remaining implementation, not claimed fixed.
+- [x] Harden staff remote imports: allow Cloudinary and Unsplash photos, reject redirects and other destinations, validate actual media and bound downloads; four new checks pass, 133 total. Remove internal collection names from user-facing errors. Mark 31 confirmed deep-scan findings fixed; leave staff pricing/coupon and intentional public timeline findings active.
 
 # Header comment 4d127203-84ca-4f95-a5a4-a33528c2222f
 - [x] Consolidate Room Advisor, Hire a Carpenter, Contact and Design Yours into one three-second upward-rotating link and restore a responsive frosted-glass header.
