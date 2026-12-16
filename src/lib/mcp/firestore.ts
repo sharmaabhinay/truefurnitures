@@ -1,5 +1,6 @@
 import type { ToolContext } from "@lovable.dev/mcp-js";
 import { adminQuery, adminGetDoc, verifyIdToken } from "@/lib/firebase-admin.server";
+import { pickJson } from "./json";
 
 export type Row = Record<string, unknown> & { id: string };
 
@@ -26,5 +27,5 @@ export { adminQuery, adminGetDoc };
 
 /** Keep only the listed keys — MCP responses stay small and safe. */
 export function pick<T extends Record<string, unknown>>(row: T, keys: readonly string[]) {
-  return Object.fromEntries(keys.filter((k) => k in row).map((k) => [k, row[k]]));
+  return pickJson(row, keys);
 }

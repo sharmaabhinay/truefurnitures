@@ -29,7 +29,7 @@ export default defineTool({
           const sofa = sofaId ? ((await adminGetDoc("sofas", sofaId)) as Row | null) : null;
           return {
             ...pick(d, FIELDS),
-            sofa: sofa ? { slug: sofa['slug'], name: sofa['name'] } : null,
+            sofa: sofa ? pick(sofa, ["slug", "name"]) : null,
           };
         }),
       );

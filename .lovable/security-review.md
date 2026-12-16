@@ -14,7 +14,7 @@
 - Compatible dependency updates removed the previously reported critical dependency advisories. Real environment files are not tracked; source-pattern checks found no embedded private credential values. Firebase browser configuration is intentionally public, not a private credential.
 
 ## Verification
-- All 133 regression tests passed, including approved import destinations, file signatures and bounded downloads.
+- All 139 regression tests passed, including staff purchase separation, JSON-safe tool responses, approved import destinations, file signatures and bounded downloads.
 - Preview build log: build OK.
 - A temporary real customer signed in, was redirected from Admin to their customer dashboard, and could not call the staff message notification action.
 - Two fresh browser sessions submitted the welcome form three times each; the database contained exactly one subscriber record. The success message appeared in both sessions.
@@ -23,8 +23,8 @@
 - Temporary customer and subscription records were deleted.
 
 ## Remaining risks and limitations
-- Some transitive dependency advisories remain pinned by parent-package ranges, notably the MCP SDK, older gRPC and an older Hono Node adapter. Upgrading the parents across major versions needs compatibility work; these advisories were not hidden.
-- Staff can still edit catalogue prices and coupons under the existing business permission model. A separation-of-duties policy needs an explicit role/approval design; these scan findings remain active.
+- Patched parent upgrades and recursive dependency updates resolved the reported advisories. The final production dependency scan reports no known vulnerabilities in 68 dependencies; this is not a guarantee against unknown vulnerabilities.
+- Staff retain their catalogue and coupon management permissions but cannot place personal checkout/WhatsApp orders, redeem customer coupons or initiate personal deposits. Claims and trusted role records are checked server-side, including stale customer sessions. A real customer order appeared in My Orders with ₹68,000 total and ₹13,600 deposit due; assigning trusted staff access then blocked a second order in the same session. Temporary account, order and history were removed. This does not prevent collusion through unrelated customer accounts.
 - Remote imports now allow only HTTPS media on res.cloudinary.com and photos on images.unsplash.com, reject credentials, custom ports and redirects, and inspect actual media signatures. Downloads are bounded at 20 MiB for images and 100 MiB for videos. Raw files and SVG are rejected. Direct uploads remain available. A real external import was not uploaded during this check.
 - Public order-number tracking intentionally exposes only the safe timeline, as requested; workshop media still requires phone/owner verification. The scanner's timeline-access finding remains active rather than silently changing this feature.
 - User-facing staff data errors no longer disclose internal collection names; details remain in server diagnostics.

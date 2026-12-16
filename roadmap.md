@@ -5,8 +5,8 @@
 - [x] Verify a real customer's admin denial and notification denial; six popup submissions across two sessions persist one row; anonymous room generation returns 401; remove test data. All 129 tests pass and preview build OK.
 - [x] Deploy tightened Firestore rules and read back the live release; document remaining risks in the security review.
 - [x] Review dependency patches and completed deep-scan findings; leave unresolved findings active.
-- [ ] Resolve parent-pinned dependency advisories with compatible parent upgrades; rerun the dependency scan and regression tests.
-- [ ] Enforce staff/customer purchase separation at checkout, WhatsApp ordering, coupon checks and deposit initiation; verify customer checkout remains available.
+- [x] Resolve parent-pinned dependency advisories with patched parent upgrades and recursive updates; final scan reports no known vulnerabilities in 68 production dependencies. Adapt external tool output to validated JSON; all 139 tests pass, preview build OK.
+- [x] Enforce staff/customer purchase separation at checkout, WhatsApp ordering, coupon checks and deposit initiation. Real signed-in customer order appears in My Orders at ₹68,000 with ₹13,600 deposit due; trusted staff assignment blocks a second order in the same session. Delete temporary account, order and history.
 - [x] Harden staff remote imports: allow Cloudinary and Unsplash photos, reject redirects and other destinations, validate actual media and bound downloads; four new checks pass, 133 total. Remove internal collection names from user-facing errors. Mark 31 confirmed deep-scan findings fixed; leave staff pricing/coupon and intentional public timeline findings active.
 
 # Header comment 4d127203-84ca-4f95-a5a4-a33528c2222f
