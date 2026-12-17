@@ -53,6 +53,7 @@ import { sendQuoteStatusEmail } from "@/lib/email.functions";
 import { productStatusLabel } from "@/lib/availability";
 import { AModal, AInput, AButton } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
+import { openAdminSearch } from "@/components/admin/global-search";
 import { DashboardOverview } from "@/components/admin/dashboard-overview";
 import { ProductEditorTabs } from "@/components/admin/product-editor-tabs";
 import {
@@ -60,13 +61,15 @@ import {
   FiSettings, FiStar, FiTag, FiEdit3, FiMapPin, FiFeather, FiBriefcase, FiTrendingUp,
   FiGlobe, FiMenu, FiRefreshCw, FiExternalLink, FiInbox, FiTrash2, FiPlus, FiDownload,
   FiAlertCircle, FiLoader, FiClock, FiMail, FiTruck, FiActivity, FiShield, FiFolder, FiFilm, FiCheckSquare,
-  FiTarget, FiDollarSign, FiBox, FiUser, FiArrowRight,
+  FiTarget, FiDollarSign, FiBox, FiUser, FiArrowRight, FiSearch,
 } from "react-icons/fi";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { p?: string } =>
-    typeof search['p'] === "string" ? { p: search['p'] as string } : {},
+  validateSearch: (search: Record<string, unknown>): { p?: string; open?: string } => ({
+    ...(typeof search['p'] === "string" ? { p: search['p'] } : {}),
+    ...(typeof search['open'] === "string" ? { open: search['open'] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Admin Panel — True Furniture's" },
@@ -311,6 +314,7 @@ function AdminHome() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <time className="hidden xl:block text-xs text-analytics-muted mr-2">{now}</time>
+            <Button variant="outline" size="sm" onClick={openAdminSearch} className="tf-admin-icon-button gap-2" aria-label="Search everything" title="Search everything (press /)"><FiSearch /><span className="hidden md:inline">Search everything</span></Button>
             <Button asChild size="sm" className="tf-admin-primary"><Link to="/"><span className="hidden sm:inline">View store</span><FiExternalLink /><span className="sr-only sm:hidden">View store</span></Link></Button>
             <Button variant="outline" size="icon" onClick={() => window.location.reload()} className="tf-admin-icon-button" aria-label="Refresh page" title="Refresh page"><FiRefreshCw /></Button>
           </div>
@@ -327,7 +331,7 @@ function AdminHome() {
           {panel === "customers" && <Customers />}
           {panel === "inbox" && <InboxManager />}
           {panel === "trash" && <TrashManager />}
-          {panel === "products" && <Products />}
+          {panel === "products" && <Products openId={search.open} onOpened={() => { void navigate({ to: "/admin", search: { p: "products" }, replace: true }); }} />}
           {panel === "bookings" && <Bookings />}
           {panel === "reviews" && <Reviews />}
           {panel === "coupons" && <CouponManager />}
@@ -1340,7 +1344,7 @@ function useLiveCollection<T = any>(col: string) {
   return { rows, error, loading: rows === null && !error };
 }
 
-function Products() {
+function Products({ openId, onOpened }: { openId?: string | undefined; onOpened: () => void }) {
   const qc = useQueryClient();
   const productNav = useNavigate();
   const [search, setSearch] = useState("");
@@ -1404,6 +1408,15 @@ function Products() {
       return rows;
     },
   });
+
+  // Search results open a sofa's editor directly, then clear the link.
+  useEffect(() => {
+    if (!openId || !data) return;
+    const row = data.find((p) => p.id === openId && !(p as any).deleted_at);
+    if (row) setEditing(row);
+    else toast.error("That sofa is no longer available.");
+    onOpened();
+  }, [openId, data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Staff-authorized counts: never blanked out by browser read rules. */
   const loadProductStats = useServerFn(getAdminProductStats);

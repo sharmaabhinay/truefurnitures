@@ -425,6 +425,7 @@ button:disabled { cursor: not-allowed; }
 .tf-admin-store-link:hover { color: var(--analytics-gold); }
 .tf-admin-primary { background: var(--analytics-gold); color: var(--analytics-canvas); box-shadow: none; }
 .tf-admin-primary:hover { background: color-mix(in oklab, var(--analytics-gold) 85%, var(--analytics-text)); }
+.tf-admin-search-input, .tf-admin-search-input:focus, .tf-admin-search-input:focus-visible { outline: none; box-shadow: none; border: 0; }
 .tf-admin-icon-button { background: var(--analytics-surface); color: var(--analytics-text); border-color: var(--analytics-border); box-shadow: none; }
 .tf-page-editor {
   --background: var(--analytics-canvas); --foreground: var(--analytics-text);
