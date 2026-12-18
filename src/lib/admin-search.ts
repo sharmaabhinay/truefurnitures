@@ -25,6 +25,10 @@ const KIND_ORDER: SearchKind[] = ["order", "customer", "product", "manufacturer"
 
 export const SEARCH_SECTIONS: { key: string; label: string }[] = [
   ...ADMIN_ACTIONS.filter(([key]) => key !== "invoice").map(([key, label]) => ({ key, label })),
+  { key: "attention", label: "Needs attention" },
+  { key: "production", label: "Production board" },
+  { key: "calendar", label: "Delivery calendar" },
+  { key: "activity", label: "Activity history" },
   { key: "videos", label: "Videos" },
   { key: "ctaReport", label: "WhatsApp CTA report" },
 ];

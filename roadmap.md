@@ -1,3 +1,15 @@
+# Admin ease-of-use additions — in order
+- [x] 1. Search everything: staff-only search, grouped results, keyboard navigation and mobile layout; signed-in checks passed.
+- [ ] 2. Needs attention dashboard and actionable list.
+- [ ] 3. Saved order filters.
+- [ ] 4. Safe bulk order assignment/stage changes and selected invoice downloads.
+- [ ] 5. Validated production board.
+- [ ] 6. Delivery and visit calendar.
+- [ ] 7. Pinned/recent sections and orders.
+- [ ] 8. Todo ownership, priority and completion tracking.
+- [ ] 9. Activity history for changes made across the admin panel.
+- [ ] 10. Unsaved-change warnings and recoverable drafts.
+
 # Roadmap — fix issues from test report (Oct 2026)
 
 # Deep security review — December 2026

@@ -53,6 +53,9 @@ import { sendQuoteStatusEmail } from "@/lib/email.functions";
 import { productStatusLabel } from "@/lib/availability";
 import { AModal, AInput, AButton } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
+import { SavedOrderFilters, WorkspacePins, PinnedAndRecent } from "@/components/admin/workspace-preferences";
+import { matchesOrderFilter, type OrderFilter } from "@/lib/admin-workspace";
+import { AttentionPanel, BulkOrderActions, ProductionBoard, DeliveryCalendar } from "@/components/admin/order-workspace";
 import { openAdminSearch } from "@/components/admin/global-search";
 import { DashboardOverview } from "@/components/admin/dashboard-overview";
 import { ProductEditorTabs } from "@/components/admin/product-editor-tabs";
@@ -66,10 +69,9 @@ import {
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { p?: string; open?: string } => ({
-    ...(typeof search['p'] === "string" ? { p: search['p'] } : {}),
-    ...(typeof search['open'] === "string" ? { open: search['open'] } : {}),
-  }),
+  validateSearch: (search: Record<string, unknown>): { p?: string; open?: string; q?: string; status?: string; city?: string; from?: string; to?: string } => Object.fromEntries(
+    ["p", "open", "q", "status", "city", "from", "to"].flatMap(key => typeof search[key] === "string" ? [[key, search[key]]] : []),
+  ),
   head: () => ({
     meta: [
       { title: "Admin Panel — True Furniture's" },
@@ -85,6 +87,9 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 });
 
 type PanelKey =
+  | "attention"
+  | "production"
+  | "calendar"
   | "dashboard"
   | "analytics"
   | "aiUsage"
@@ -122,6 +127,9 @@ const NAV: NavGroup[] = [
   {
     title: "Overview",
     items: [
+      { key: "attention", label: "Needs attention", icon: <FiAlertCircle /> },
+      { key: "production", label: "Production board", icon: <FiBox /> },
+      { key: "calendar", label: "Delivery calendar", icon: <FiClock /> },
       { key: "dashboard", label: "Dashboard", icon: <FiBarChart2 /> },
       { key: "analytics", label: "Sales Analytics", icon: <FiTrendingUp /> },
       { key: "cartInsights", label: "Cart Insights", icon: <FiShoppingCart /> },
@@ -181,6 +189,9 @@ const NAV: NavGroup[] = [
 ];
 
 const TITLES: Record<PanelKey, string> = {
+  attention: "Needs attention",
+  production: "Production board",
+  calendar: "Delivery calendar",
   dashboard: "Dashboard",
   analytics: "Sales Analytics",
   cartInsights: "Cart Insights",
@@ -253,6 +264,7 @@ function AdminHome() {
           </p>
         </div>
         <nav className="flex-1 py-3 overflow-y-auto admin-scroll">
+          <PinnedAndRecent />
           {NAV.map((group) => (
             <div key={group.title}>
               {group.title && (
@@ -313,6 +325,7 @@ function AdminHome() {
             <div className="text-sm font-semibold truncate">{TITLES[panel]}</div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <WorkspacePins panel={panel} label={TITLES[panel]} />
             <time className="hidden xl:block text-xs text-analytics-muted mr-2">{now}</time>
             <Button variant="outline" size="sm" onClick={openAdminSearch} className="tf-admin-icon-button gap-2" aria-label="Search everything" title="Search everything (press /)"><FiSearch /><span className="hidden md:inline">Search everything</span></Button>
             <Button asChild size="sm" className="tf-admin-primary"><Link to="/"><span className="hidden sm:inline">View store</span><FiExternalLink /><span className="sr-only sm:hidden">View store</span></Link></Button>
@@ -321,6 +334,9 @@ function AdminHome() {
         </header>
 
         <main className="flex-1 min-w-0 p-4 sm:p-6 xl:p-8">
+          {panel === "attention" && <AttentionPanel />}
+          {panel === "production" && <ProductionBoard />}
+          {panel === "calendar" && <DeliveryCalendar />}
           {panel === "dashboard" && <Dashboard onGo={setPanel} />}
           {panel === "analytics" && <SalesAnalytics />}
           {panel === "cartInsights" && <CartInsights />}
@@ -584,7 +600,7 @@ function Dashboard({ onGo }: { onGo: (p: PanelKey) => void }) {
     )
     .slice(0, 8);
 
-  return <DashboardOverview
+  return <div className="space-y-6"><AttentionPanel compact /><DashboardOverview
     loading={isPending}
     error={isError}
     onRetry={() => { void refetch(); }}
@@ -613,7 +629,7 @@ function Dashboard({ onGo }: { onGo: (p: PanelKey) => void }) {
       { key: "products", label: "Manage products", icon: <FiShoppingBag />, onClick: () => onGo("products") },
       { key: "coupons", label: "Manage coupons", icon: <FiTag />, onClick: () => onGo("coupons") },
     ]}
-  />;
+  /></div>;
 }
 
 /* ================= ORDERS ================= */
@@ -623,8 +639,16 @@ function Orders() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [createOpen, setCreateOpen] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [q, setQ] = useState("");
+  const searchState = Route.useSearch();
+  const q = (searchState.q ?? "").slice(0,200);
+  const statusFilter = searchState.status ?? "all";
+  const cityFilter = searchState.city ?? "all";
+  const from = searchState.from ?? "";
+  const to = searchState.to ?? "";
+  const applyFilter = (f: OrderFilter) => { void navigate({ to: "/admin", search: { p: "orders", ...f }, replace: true }); };
+  const currentFilter = {q,status:statusFilter,city:cityFilter,from,to};
+  const setQ = (value:string) => applyFilter({...currentFilter,q:value});
+  const setStatusFilter = (value:string) => applyFilter({...currentFilter,status:value});
   const [selected, setSelected] = useState<string[]>([]);
   const [askDelete, setAskDelete] = useState(false);
   const { data: orders, isLoading } = useQuery({
@@ -645,21 +669,7 @@ function Orders() {
     qc.invalidateQueries({ queryKey: ["admin-overview"] });
   };
 
-  const filtered = (orders ?? []).filter((o) => {
-    if (o.deleted_at) return false;
-    if (statusFilter !== "all" && o.status !== statusFilter) return false;
-    if (q) {
-      const s = q.toLowerCase();
-      const snap = (o.sofa_snapshot ?? {}) as { name?: string };
-      return (
-        o.order_number.toLowerCase().includes(s) ||
-        (o.delivery_city ?? "").toLowerCase().includes(s) ||
-        (o.phone ?? "").toLowerCase().includes(s) ||
-        (snap.name ?? "").toLowerCase().includes(s)
-      );
-    }
-    return true;
-  });
+  const filtered = (orders ?? []).filter(o => matchesOrderFilter(o, currentFilter));
 
   const statuses = ["all", ...ORDER_STATUS_STEPS.map((s) => s.key), "cancelled"];
   const paged = usePaged(filtered, 20);
@@ -718,6 +728,7 @@ function Orders() {
         >
           <span className="inline-flex items-center gap-1.5"><FiPlus /> New Order</span>
         </button>
+        {selected.length > 0 && <BulkOrderActions ids={selected} onDone={() => setSelected([])} />}
         {selected.length > 0 && (
           <button
             onClick={() => setAskDelete(true)}
@@ -747,6 +758,13 @@ function Orders() {
         </span>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <DarkSelect aria-label="Delivery city" value={cityFilter} onChange={e => applyFilter({...currentFilter, city:e.target.value})}><option value="all">All cities</option>{Array.from(new Set((orders??[]).map(o=>String(o.delivery_city??"")).filter(Boolean))).sort().map(c=><option key={c}>{c}</option>)}</DarkSelect>
+        <label className="text-xs">Delivery from <DarkInput type="date" aria-label="Delivery from" value={from} onChange={e=>applyFilter({...currentFilter,from:e.target.value})}/></label>
+        <label className="text-xs">Delivery to <DarkInput type="date" aria-label="Delivery to" value={to} onChange={e=>applyFilter({...currentFilter,to:e.target.value})}/></label>
+        <AButton variant="ghost" onClick={()=>applyFilter({q:"",status:"all",city:"all",from:"",to:""})}>Clear filters</AButton>
+      </div>
+      <SavedOrderFilters filter={currentFilter} onApply={applyFilter} />
       <Card className="!p-0">
         {isLoading ? (
           <div className="p-10 text-center text-[13px]" style={{ color: "#888899" }}>Loading…</div>

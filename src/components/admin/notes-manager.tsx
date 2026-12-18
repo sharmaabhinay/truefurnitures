@@ -1,3 +1,6 @@
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getWorkspaceTeam, saveTeamTask } from "@/lib/admin-workspace.functions";
 import { useEffect, useMemo, useState } from "react";
 import {
   FiPlus, FiEdit2, FiTrash2, FiCheck, FiClock, FiBell, FiLoader,
@@ -6,7 +9,7 @@ import {
 import { toast } from "sonner";
 import { COL, fsAdd, fsDelete, fsUpdate, fsWatch } from "@/lib/db/firestore";
 import { useAuth } from "@/lib/auth/auth-context";
-import { AButton, AInput, AModal, ATextarea, dark } from "@/components/admin/ui";
+import { AButton, AInput, AModal, ATextarea, ASelect, dark } from "@/components/admin/ui";
 
 export type AdminNote = {
   id: string;
@@ -23,6 +26,10 @@ export type AdminTodo = {
   id: string;
   title: string;
   done?: boolean;
+  assigned_to?: string;
+  priority?: string;
+  completed_by?: string | null;
+  completed_at?: string | null;
   reminder_at?: string | null;
   notified?: boolean;
   created_by?: string;
@@ -51,6 +58,13 @@ export function NotesManager() {
   const [noteBody, setNoteBody] = useState("");
   const [noteColor, setNoteColor] = useState<string>(NOTE_COLORS[0]);
 
+  const teamFn=useServerFn(getWorkspaceTeam); const team=useQuery({queryKey:["workspace-team"],queryFn:()=>teamFn(),staleTime:60_000});
+  const saveTaskFn=useServerFn(saveTeamTask);
+  const taskMutation=useMutation({mutationFn:saveTaskFn});
+  const [taskEdit,setTaskEdit]=useState<AdminTodo|null>(null);
+  const [assignee,setAssignee]=useState("");
+  const [priority,setPriority]=useState<"low"|"normal"|"high"|"urgent">("normal");
+  const [taskFilter,setTaskFilter]=useState("all");
   const [todoTitle, setTodoTitle] = useState("");
   const [todoReminder, setTodoReminder] = useState("");
   const [todoBusy, setTodoBusy] = useState(false);
@@ -58,7 +72,7 @@ export function NotesManager() {
   useEffect(() => {
     let ready = 0;
     const done = () => { ready += 1; if (ready === 2) setLoading(false); };
-    const offNotes = fsWatch<AdminNote>(COL.adminNotes, (rows) => { setNotes(rows); done(); }, (e) => { setErr(e.message); done(); });
+    const offNotes = fsWatch<AdminNote>(COL.adminNotes, (rows) => { setNotes(rows.filter(n => !(n as unknown as {kind?:string}).kind)); done(); }, (e) => { setErr(e.message); done(); });
     const offTodos = fsWatch<AdminTodo>(COL.adminTodos, (rows) => { setTodos(rows); done(); }, (e) => { setErr(e.message); done(); });
     return () => { offNotes(); offTodos(); };
   }, []);
@@ -150,13 +164,8 @@ export function NotesManager() {
     setTodoBusy(true);
     try {
       const reminderIso = todoReminder ? new Date(todoReminder).toISOString() : null;
-      await fsAdd(COL.adminTodos, {
-        title,
-        done: false,
-        reminder_at: reminderIso,
-        notified: false,
-        created_by: user?.uid ?? null,
-      });
+      await taskMutation.mutateAsync({data:{...(taskEdit?{id:taskEdit.id}:{}),title,reminder_at:reminderIso,assigned_to:assignee,priority}});
+      setTaskEdit(null);setAssignee("");setPriority("normal");
       setTodoTitle("");
       setTodoReminder("");
       toast.success(reminderIso ? "Todo added with reminder" : "Todo added");
@@ -169,7 +178,7 @@ export function NotesManager() {
 
   const toggleTodo = async (t: AdminTodo) => {
     try {
-      await fsUpdate(COL.adminTodos, t.id, { done: !t.done });
+      await fsUpdate(COL.adminTodos, t.id, { done: !t.done, completed_by: !t.done ? user?.uid ?? null : null, completed_at: !t.done ? new Date().toISOString() : null });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not update todo");
     }
@@ -221,9 +230,16 @@ export function NotesManager() {
               title="Reminder time (optional)"
             />
             <AButton onClick={addTodo} disabled={todoBusy || !todoTitle.trim()}>
-              <span className="inline-flex items-center gap-1.5"><FiPlus /> Add</span>
+              <span className="inline-flex items-center gap-1.5"><FiPlus /> {taskEdit ? "Save task" : "Add"}</span>
             </AButton>
           </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <ASelect aria-label="Assign task" value={assignee} onChange={e=>setAssignee(e.target.value)} disabled={team.isError||team.isPending}><option value="">Unassigned</option>{(team.data??[]).map(t=><option key={t.uid} value={t.uid}>{t.name}</option>)}</ASelect>
+            <ASelect aria-label="Task priority" value={priority} onChange={e=>setPriority(e.target.value as typeof priority)}>{["low","normal","high","urgent"].map(p=><option key={p}>{p}</option>)}</ASelect>
+            <ASelect aria-label="Task filter" value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}><option value="all">All tasks</option><option value="mine">Assigned to me</option><option value="unassigned">Unassigned</option><option value="done">Completed</option></ASelect>
+          </div>
+          {team.isError&&<p role="alert">Team members couldn’t load. Retry before assigning tasks.</p>}
+          {taskEdit&&<AButton variant="ghost" onClick={()=>{setTaskEdit(null);setTodoTitle("");setTodoReminder("");setAssignee("");}}>Cancel edit</AButton>}
           <p className="text-[11px]" style={{ color: dark.mute }}>
             <FiBell className="inline mr-1" />
             Set a time and you’ll get a sound alert on any admin screen when it’s due.
@@ -233,7 +249,7 @@ export function NotesManager() {
             <div className="py-6 text-center text-[12px]" style={{ color: dark.mute }}>No todos yet.</div>
           ) : (
             <ul className="divide-y" style={{ borderColor: dark.border }}>
-              {sortedTodos.map((t) => {
+              {sortedTodos.filter(t=>taskFilter==="all"||taskFilter==="mine"&&t.assigned_to===user?.uid||taskFilter==="unassigned"&&!t.assigned_to||taskFilter==="done"&&t.done).map((t) => {
                 const due = t.reminder_at ? new Date(t.reminder_at).getTime() <= Date.now() : false;
                 return (
                   <li key={t.id} className="flex items-center gap-3 py-2.5">
@@ -247,6 +263,7 @@ export function NotesManager() {
                       >
                         {t.title}
                       </div>
+                      <p className="text-[11px]" style={{color:t.priority==="urgent"?dark.danger:dark.mute}}>{t.priority??"normal"} · {team.data?.find(m=>m.uid===t.assigned_to)?.name??(t.assigned_to?"Former staff":"Unassigned")}{t.completed_at ? ` · Completed ${formatReminder(t.completed_at)}` : ""}</p>
                       {t.reminder_at && (
                         <div className="text-[11px] inline-flex items-center gap-1" style={{ color: due && !t.done ? dark.danger : dark.mute }}>
                           <FiClock /> {formatReminder(t.reminder_at)}
@@ -254,6 +271,7 @@ export function NotesManager() {
                         </div>
                       )}
                     </div>
+                    <button aria-label={`Edit task ${t.title}`} className="p-2" onClick={()=>{setTaskEdit(t);setTodoTitle(t.title);setAssignee(t.assigned_to??"");setPriority((["low","normal","high","urgent"].includes(t.priority??"")?t.priority:"normal") as typeof priority);setTodoReminder(t.reminder_at?new Date(new Date(t.reminder_at).getTime()-new Date(t.reminder_at).getTimezoneOffset()*60000).toISOString().slice(0,16):"");}}><FiEdit2/></button>
                     <button onClick={() => removeTodo(t)} aria-label="Delete todo" className="rounded-md p-1.5 hover:bg-white/10" style={{ color: dark.danger }}>
                       <FiTrash2 />
                     </button>
