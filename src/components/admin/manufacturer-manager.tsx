@@ -1,3 +1,4 @@
+import { useRecoverableDraft } from "@/components/admin/recoverable-draft";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -180,6 +181,7 @@ export function ManufacturerModal({
   onSave: (m: Partial<Manufacturer>) => void | Promise<void>;
 }) {
   const [form, setForm] = useState<Partial<Manufacturer>>(value ?? {});
+  const recovery=useRecoverableDraft(`manufacturer_${value?.id??"new"}`,form,setForm,!!value);
   const [key, setKey] = useState("");
   if (value && key !== (value.id ?? "new")) {
     setKey(value.id ?? "new");
@@ -188,7 +190,8 @@ export function ManufacturerModal({
   const set = (patch: Partial<Manufacturer>) => setForm((s) => ({ ...s, ...patch }));
 
   return (
-    <AModal open={!!value} onClose={onClose} wide title={form.id ? "Edit manufacturer" : "Add manufacturer"}>
+    <AModal open={!!value} onClose={()=>recovery.close(onClose)} wide title={form.id ? "Edit manufacturer" : "Add manufacturer"}>
+      {recovery.banner}
       <div className="grid gap-3 sm:grid-cols-2">
         <AField label="Company"><AInput value={form.company ?? ""} onChange={(e) => set({ company: e.target.value })} /></AField>
         <AField label="Contact person"><AInput value={form.contact_name ?? ""} onChange={(e) => set({ contact_name: e.target.value })} /></AField>
@@ -214,8 +217,8 @@ export function ManufacturerModal({
       <AField label="Specialities"><AInput value={form.specialities ?? ""} onChange={(e) => set({ specialities: e.target.value })} /></AField>
       <AField label="Notes"><ATextarea rows={3} value={form.notes ?? ""} onChange={(e) => set({ notes: e.target.value })} /></AField>
       <div className="flex justify-end gap-2 pt-2">
-        <AButton variant="ghost" onClick={onClose}>Cancel</AButton>
-        <AButton onClick={() => void onSave(form)}>Save</AButton>
+        <AButton variant="ghost" onClick={()=>recovery.close(onClose)}>Cancel</AButton>
+        <AButton onClick={async () => { await onSave(form); }}>Save</AButton>
       </div>
     </AModal>
   );

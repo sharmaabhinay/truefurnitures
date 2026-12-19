@@ -45,7 +45,7 @@ export const bulkOrderAction = createServerFn({method:"POST"}).middleware([requi
 export const listWorkspaceActivity=createServerFn({method:"GET"}).middleware([requireFirebaseAuth]).handler(async({context})=>{
   const {requireWorkspaceStaff}=await import("./admin-workspace.server"); await requireWorkspaceStaff(context.userId);
   const {adminQuery}=await import("./firebase-admin.server");
-  const rows=await adminQuery("admin_notes",[{field:"kind",value:"activity_event"}],{limit:200,orderBy:{field:"created_at",desc:true}});
+  const rows=(await adminQuery("admin_notes",[],{limit:300,orderBy:{field:"created_at",desc:true}})).filter(r=>r["kind"]==="activity_event").slice(0,200);
   return rows;
 });
 export const getWorkspaceTeam=createServerFn({method:"GET"}).middleware([requireFirebaseAuth]).handler(async({context})=>{

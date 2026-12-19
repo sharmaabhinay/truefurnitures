@@ -1,3 +1,4 @@
+import { useRecoverableDraft } from "@/components/admin/recoverable-draft";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
@@ -68,6 +69,7 @@ function PageLayoutEditor({ initialPage, onDirtyChange }: { initialPage: PageKin
   const [editingHeader, setEditingHeader] = useState(false);
   const [image, setImage] = useState<{ key: string; src: string; alt: string } | null>(null);
   const [screen, setScreen] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  const recovery=useRecoverableDraft(`page_${page}`, {rows,navigation,headerCta}, draft=>{setRows(normalizeLayout(draft["rows"],page));setNavigation(normalizeNavigation(draft["navigation"]));setHeaderCta(normalizeHeaderCta(draft["headerCta"]));setDirty(true);}, !isPending, dirty);
   const frame = useRef<HTMLIFrameElement>(null);
   const rowsRef = useRef(rows); rowsRef.current = rows;
   const pageRef = useRef(page); pageRef.current = page;
@@ -114,6 +116,7 @@ function PageLayoutEditor({ initialPage, onDirtyChange }: { initialPage: PageKin
       if (cleanNav.length !== navigation.length || cleanRows.some((row, i) => (row.buttons?.length ?? 0) !== (rows[i]?.buttons?.length ?? 0))) throw new Error("Check your button labels and links. Use HTTPS URLs or site paths beginning with /.");
       await fsSet(COL.siteSettings, "page-layouts", JSON.parse(JSON.stringify({ [page]: cleanRows, navigation: cleanNav, headerCta: normalizeHeaderCta(headerCta) })));
       await client.invalidateQueries({ queryKey: layoutKey });
+      await recovery.markSaved();
       setDirty(false); toast.success("Page arrangement saved to the storefront");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Page could not be saved"); }
     finally { setSaving(false); }
@@ -125,6 +128,7 @@ function PageLayoutEditor({ initialPage, onDirtyChange }: { initialPage: PageKin
   if (isPending) return <p>Loading page arrangements…</p>;
   if (error) return <div role="alert"><p>Page arrangements could not be loaded.</p><Button onClick={() => refetch()}>Retry</Button></div>;
   return <div className="text-foreground space-y-4">
+    {recovery.banner}
     <PageEditorToolbar title="Page editor" dirty={dirty} saving={saving} uploading={uploading} onSave={save} onDiscard={() => { if (!dirty || window.confirm("Discard unsaved changes?")) { setDirty(false); setRows(normalizeLayout(data?.[page], page)); setNavigation(normalizeNavigation(data?.navigation)); setHeaderCta(normalizeHeaderCta(data?.headerCta)); } }} />
     <div className="flex flex-wrap items-center gap-3 border-b border-border pb-4">
       <label className="flex items-center gap-2 text-sm min-w-0">Page <select aria-label="Page to edit" value={page} onChange={e => switchPage(e.target.value as PageKind)} className="min-w-0 border border-input rounded-md bg-background p-2"><option value="home">Home page</option><option value="product">Product pages</option></select></label>

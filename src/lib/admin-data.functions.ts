@@ -422,17 +422,8 @@ export const saveAdminManufacturer = createServerFn({ method: "POST" })
   .validator((d: unknown) => manufacturerInputSchema.parse(d))
   .handler(async ({ context, data }) => {
     await staffOnly(context.role, context.userId);
-    const { adminSetDoc, adminAddDoc } = await import("@/lib/firebase-admin.server");
-    const payload = { ...data.data, updated_at: new Date().toISOString() };
-    if (data.id) {
-      await adminSetDoc("manufacturers", data.id, payload);
-      return { id: data.id };
-    }
-    const id = await adminAddDoc("manufacturers", {
-      ...payload,
-      created_at: new Date().toISOString(),
-    });
-    return { id };
+    const { writeAuditedEntity } = await import("@/lib/admin-activity.server");
+    return writeAuditedEntity(context.userId, context.email, "manufacturers", data.id, data.data, "Saved manufacturer details");
   });
 
 /**

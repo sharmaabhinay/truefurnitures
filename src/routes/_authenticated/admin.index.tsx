@@ -3,7 +3,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { listAdminCustomers, listNewsletterSubscribers, getAdminProductStats } from "@/lib/admin-data.functions";
-import { COL, fsList, fsListSorted, fsGet, fsAdd, fsSet, fsUpdate, fsDelete, fsWatch, where, orderBy } from "@/lib/db/firestore";
+import { COL, fsList, fsListSorted, fsGet, fsSet, fsDelete, fsWatch, where, orderBy } from "@/lib/db/firestore";
+import { auditedUpdate as fsUpdate, auditedAdd as fsAdd } from "@/lib/admin-write";
+import { useRecoverableDraft } from "@/components/admin/recoverable-draft";
+import { ActivityHistory } from "@/components/admin/activity-history";
 import { downloadCsv } from "@/lib/export";
 import { Pager, usePaged, ACheck } from "@/components/admin/pager";
 import { getFirebaseAuth } from "@/lib/firebase";
@@ -53,6 +56,7 @@ import { sendQuoteStatusEmail } from "@/lib/email.functions";
 import { productStatusLabel } from "@/lib/availability";
 import { AModal, AInput, AButton } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
+import { BulkInvoices } from "@/components/admin/bulk-invoices";
 import { SavedOrderFilters, WorkspacePins, PinnedAndRecent } from "@/components/admin/workspace-preferences";
 import { matchesOrderFilter, type OrderFilter } from "@/lib/admin-workspace";
 import { AttentionPanel, BulkOrderActions, ProductionBoard, DeliveryCalendar } from "@/components/admin/order-workspace";
@@ -87,6 +91,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 });
 
 type PanelKey =
+  | "activity"
   | "attention"
   | "production"
   | "calendar"
@@ -183,12 +188,14 @@ const NAV: NavGroup[] = [
       { key: "videos", label: "Videos", icon: <FiFilm /> },
       { key: "notes", label: "Notes & Todos", icon: <FiCheckSquare /> },
       { key: "settings", label: "Settings", icon: <FiSettings /> },
+      { key: "activity", label: "Activity history", icon: <FiActivity /> },
       { key: "trash", label: "Trash", icon: <FiTrash2 /> },
     ],
   },
 ];
 
 const TITLES: Record<PanelKey, string> = {
+  activity: "Activity history",
   attention: "Needs attention",
   production: "Production board",
   calendar: "Delivery calendar",
@@ -334,6 +341,7 @@ function AdminHome() {
         </header>
 
         <main className="flex-1 min-w-0 p-4 sm:p-6 xl:p-8">
+          {panel === "activity" && <ActivityHistory />}
           {panel === "attention" && <AttentionPanel />}
           {panel === "production" && <ProductionBoard />}
           {panel === "calendar" && <DeliveryCalendar />}
@@ -671,6 +679,7 @@ function Orders() {
 
   const filtered = (orders ?? []).filter(o => matchesOrderFilter(o, currentFilter));
 
+  const selectedInvoices = useMemo(() => (orders??[]).filter(o=>selected.includes(o.id)),[orders,selected]);
   const statuses = ["all", ...ORDER_STATUS_STEPS.map((s) => s.key), "cancelled"];
   const paged = usePaged(filtered, 20);
 
@@ -728,6 +737,7 @@ function Orders() {
         >
           <span className="inline-flex items-center gap-1.5"><FiPlus /> New Order</span>
         </button>
+        {selected.length > 0 && <BulkInvoices orders={selectedInvoices} />}
         {selected.length > 0 && <BulkOrderActions ids={selected} onDone={() => setSelected([])} />}
         {selected.length > 0 && (
           <button
@@ -1823,6 +1833,40 @@ function ProductModal({
   const [uploadPct, setUploadPct] = useState(0);
   const [uploadLabel, setUploadLabel] = useState("");
 
+  const recovery = useRecoverableDraft(`product_${product.id ?? "new"}`, {name,slug,tagline,basePrice,salePrice,sku,collection,badge,warranty,images,modelUrl,modelPath,modelFileName,description,fullDescription,features,specs,sizes,colours,fabrics,cushionFill,leadTime,videoUrl,socialVideoUrl,seoTitle,seoDescription,isPublished,isFeatured,status,availableFrom,availableTo}, (draft) => {
+    if (draft["name"] !== undefined) setName(draft["name"] as string);
+    if (draft["slug"] !== undefined) setSlug(draft["slug"] as string);
+    if (draft["tagline"] !== undefined) setTagline(draft["tagline"] as string);
+    if (draft["basePrice"] !== undefined) setBasePrice(draft["basePrice"] as string);
+    if (draft["salePrice"] !== undefined) setSalePrice(draft["salePrice"] as string);
+    if (draft["sku"] !== undefined) setSku(draft["sku"] as string);
+    if (draft["collection"] !== undefined) setCollection(draft["collection"] as string);
+    if (draft["badge"] !== undefined) setBadge(draft["badge"] as string);
+    if (draft["warranty"] !== undefined) setWarranty(draft["warranty"] as string);
+    if (draft["images"] !== undefined) setImages(draft["images"] as string[]);
+    if (draft["modelUrl"] !== undefined) setModelUrl(draft["modelUrl"] as string);
+    if (draft["modelPath"] !== undefined) setModelPath(draft["modelPath"] as string);
+    if (draft["modelFileName"] !== undefined) setModelFileName(draft["modelFileName"] as string);
+    if (draft["description"] !== undefined) setDescription(draft["description"] as string);
+    if (draft["fullDescription"] !== undefined) setFullDescription(draft["fullDescription"] as string);
+    if (draft["features"] !== undefined) setFeatures(draft["features"] as string[]);
+    if (draft["specs"] !== undefined) setSpecs(draft["specs"] as SpecRow[]);
+    if (draft["sizes"] !== undefined) setSizes(draft["sizes"] as SizeVariant[]);
+    if (draft["colours"] !== undefined) setColours(draft["colours"] as ColourOption[]);
+    if (draft["fabrics"] !== undefined) setFabrics(draft["fabrics"] as FabricVariant[]);
+    if (draft["cushionFill"] !== undefined) setCushionFill(draft["cushionFill"] as string[]);
+    if (draft["leadTime"] !== undefined) setLeadTime(draft["leadTime"] as string);
+    if (draft["videoUrl"] !== undefined) setVideoUrl(draft["videoUrl"] as string);
+    if (draft["socialVideoUrl"] !== undefined) setSocialVideoUrl(draft["socialVideoUrl"] as string);
+    if (draft["seoTitle"] !== undefined) setSeoTitle(draft["seoTitle"] as string);
+    if (draft["seoDescription"] !== undefined) setSeoDescription(draft["seoDescription"] as string);
+    if (draft["isPublished"] !== undefined) setIsPublished(draft["isPublished"] as boolean);
+    if (draft["isFeatured"] !== undefined) setIsFeatured(draft["isFeatured"] as boolean);
+    if (draft["status"] !== undefined) setStatus(draft["status"] as string);
+    if (draft["availableFrom"] !== undefined) setAvailableFrom(draft["availableFrom"] as string);
+    if (draft["availableTo"] !== undefined) setAvailableTo(draft["availableTo"] as string);
+  });
+
   const autoSlug = (v: string) =>
     v.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -1963,6 +2007,7 @@ function ProductModal({
     }
     setSaving(false);
     toast.success(isEdit ? "Product updated" : "Product created");
+    await recovery.markSaved().catch(() => toast.error("Product saved, but its recovery draft couldn’t be cleared."));
     onSaved();
   };
 
@@ -1971,7 +2016,7 @@ function ProductModal({
       data-admin-modal
       className="fixed inset-0 z-[999] flex items-center justify-center p-4"
       style={{ background: "rgba(0,0,0,0.6)" }}
-      onClick={onClose}
+      onClick={() => recovery.close(onClose)}
     >
       <div
         role="dialog"
@@ -1986,9 +2031,10 @@ function ProductModal({
             <div className="text-[17px] font-semibold">{isEdit ? "Edit Product" : "Add New Product"}</div>
             <div className="text-[11px] mt-0.5" style={{ color: "#888899" }}>Full CMS product setup · images · variants · 3D model</div>
           </div>
-          <button onClick={onClose} className="text-xl" style={{ color: "#888899" }}>×</button>
+          <button onClick={() => recovery.close(onClose)} className="text-xl" style={{ color: "#888899" }}>×</button>
         </div>
 
+        {recovery.banner}
         <ProductEditorTabs selected={tab} onSelect={setTab} />
 
         <div id="product-editor-panel" role="tabpanel" aria-labelledby={`product-tab-${tab}`} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-5 admin-scroll">
@@ -2293,7 +2339,7 @@ function ProductModal({
 
         <div className="flex shrink-0 gap-3 px-5 sm:px-6 py-4 border-t" style={{ borderColor: "#2A2A38" }}>
           <button
-            onClick={onClose}
+            onClick={() => recovery.close(onClose)}
             className="rounded-md px-5 py-2.5 text-[13px]"
             style={{ background: "rgba(255,255,255,0.05)", border: "1px solid #2A2A38", color: "#888899" }}
           >

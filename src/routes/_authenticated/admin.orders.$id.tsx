@@ -1,9 +1,10 @@
+import { auditedUpdate as fsUpdate } from "@/lib/admin-write";
 import { AdminBackLink } from "@/components/admin/back-link";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { COL, fsGet, fsList, fsAdd, fsUpdate, where } from "@/lib/db/firestore";
+import { COL, fsGet, fsList, fsAdd, where } from "@/lib/db/firestore";
 import { useAuth } from "@/lib/auth/auth-context";
 import { formatINR, formatDate, ORDER_STATUS_STEPS, statusIndex } from "@/lib/format";
 import { getAuthUserDetails } from "@/lib/admin-users.functions";
