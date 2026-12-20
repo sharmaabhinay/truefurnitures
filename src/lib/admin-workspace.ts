@@ -54,3 +54,5 @@ export const calendarItems = (orders: WorkOrder[], bookings: WorkBooking[]) => [
 ].sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title));
 export const teamTaskSchema = z.object({ id:z.string().regex(/^[A-Za-z0-9_-]+$/).max(128).optional(), title:z.string().trim().min(1).max(200), assigned_to:z.string().regex(/^[A-Za-z0-9_-]*$/).max(128), priority:z.enum(["low","normal","high","urgent"]), reminder_at:z.string().datetime().nullable() }).strict();
 export function taskAssignmentError(assignee:string,team:string[]):string|null {return assignee&&!team.includes(assignee)?"Choose a current staff member.":null;}
+
+export function shouldReceiveTaskReminder(assignedTo:string|undefined,userId:string):boolean{return !assignedTo||assignedTo===userId;}

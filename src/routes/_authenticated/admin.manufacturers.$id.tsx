@@ -87,8 +87,10 @@ function ManufacturerDetail() {
       await saveOne({ data: { id, data: payload as Record<string, unknown> } });
       toast.success("Saved");
       refresh();
+      return true;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save");
+      return false;
     }
   };
 
@@ -260,8 +262,9 @@ function ManufacturerDetail() {
         value={editing}
         onClose={() => setEditing(null)}
         onSave={async (next) => {
-          await patch(next);
-          setEditing(null);
+          const saved=await patch(next);
+          if(saved)setEditing(null);
+          return saved;
         }}
       />
 

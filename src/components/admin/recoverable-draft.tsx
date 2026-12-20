@@ -9,7 +9,7 @@ import { AButton,dark } from '@/components/admin/ui';
 export function useRecoverableDraft(key:string,snapshot:Record<string,unknown>,restore:(saved:Record<string,unknown>)=>void,enabled=true,dirtyOverride?:boolean){
  const original=useRef(JSON.stringify(snapshot));const current=JSON.stringify(snapshot);const dirty=enabled&&(dirtyOverride ?? current!==original.current);
  const get=useServerFn(getAdminDraft);const save=useServerFn(saveAdminDraft);
- const saved=useQuery({queryKey:['admin-draft',key],queryFn:()=>get({data:{key}}),enabled,staleTime:Infinity});
+ const saved=useQuery({queryKey:['admin-draft',key],queryFn:()=>get({data:{key}}),enabled,staleTime:0});
  const stored: Record<string,unknown>|null = saved.data?.snapshotJson ? JSON.parse(saved.data.snapshotJson) as Record<string,unknown>|null : null;
  const [status,setStatus]=useState('');const [dismissed,setDismissed]=useState(false);const paused=useRef(false);
  useEffect(()=>{original.current=current;paused.current=false;setDismissed(false);setStatus('');},[key,enabled]);

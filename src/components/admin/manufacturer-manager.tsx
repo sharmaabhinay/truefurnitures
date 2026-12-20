@@ -71,8 +71,8 @@ export function ManufacturerManager() {
   }, [data, search]);
 
   const save = async (m: Partial<Manufacturer>) => {
-    if (!m.company?.trim()) return toast.error("Company name is required");
-    if (m.status === "ended" && !m.end_reason?.trim()) return toast.error("Add a reason for ending the partnership");
+    if (!m.company?.trim()) {toast.error("Company name is required");return false;};
+    if (m.status === "ended" && !m.end_reason?.trim()) {toast.error("Add a reason for ending the partnership");return false;};
     const payload = {
       company: m.company.trim(),
       contact_name: m.contact_name ?? "",
@@ -94,11 +94,12 @@ export function ManufacturerManager() {
     try {
       await saveOne({ data: { ...(m.id ? { id: m.id } : {}), data: payload } });
     } catch (e) {
-      return toast.error(e instanceof Error ? e.message : "Could not save");
+      toast.error(e instanceof Error ? e.message : "Could not save");return false;
     }
     toast.success("Saved");
     setEditing(null);
     qc.invalidateQueries({ queryKey: ["admin-manufacturers"] });
+    return true;
   };
 
   return (
@@ -166,19 +167,21 @@ export function ManufacturerManager() {
         })}
       </div>
 
-      <ManufacturerModal value={editing} onClose={() => setEditing(null)} onSave={async (m) => { await save(m); }} />
+      <ManufacturerModal value={editing} onClose={() => setEditing(null)} onSave={save} />
     </div>
   );
 }
 
-export function ManufacturerModal({
+type ManufacturerModalProps = {value:Partial<Manufacturer>|null;onClose:()=>void;onSave:(m:Partial<Manufacturer>)=>Promise<boolean>};
+export function ManufacturerModal(props:ManufacturerModalProps){return props.value?<ManufacturerEditor key={props.value.id??"new"} {...props}/>:null;}
+function ManufacturerEditor({
   value,
   onClose,
   onSave,
 }: {
   value: Partial<Manufacturer> | null;
   onClose: () => void;
-  onSave: (m: Partial<Manufacturer>) => void | Promise<void>;
+  onSave: (m: Partial<Manufacturer>) => Promise<boolean>;
 }) {
   const [form, setForm] = useState<Partial<Manufacturer>>(value ?? {});
   const recovery=useRecoverableDraft(`manufacturer_${value?.id??"new"}`,form,setForm,!!value);
@@ -218,7 +221,7 @@ export function ManufacturerModal({
       <AField label="Notes"><ATextarea rows={3} value={form.notes ?? ""} onChange={(e) => set({ notes: e.target.value })} /></AField>
       <div className="flex justify-end gap-2 pt-2">
         <AButton variant="ghost" onClick={()=>recovery.close(onClose)}>Cancel</AButton>
-        <AButton onClick={async () => { await onSave(form); }}>Save</AButton>
+        <AButton onClick={async () => { if(await onSave(form))await recovery.markSaved().catch(()=>toast.error("Saved, but recovery draft couldn’t be cleared.")); }}>Save</AButton>
       </div>
     </AModal>
   );

@@ -1,3 +1,4 @@
+import { shouldReceiveTaskReminder } from "@/lib/admin-workspace";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { FiBell } from "react-icons/fi";
@@ -77,7 +78,7 @@ export function ReminderWatcher() {
     const check = () => {
       const now = Date.now();
       for (const t of todosRef.current) {
-        if (t.assigned_to && t.assigned_to !== user.uid) continue;
+        if (!shouldReceiveTaskReminder(t.assigned_to, user.uid)) continue;
         if (!isReminderDue(t, now, firingRef.current) || !t.reminder_at) continue;
         firingRef.current.add(reminderKey(t));
         playReminderSound(audioRef.current);
