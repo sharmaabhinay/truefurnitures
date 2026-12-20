@@ -1,3 +1,4 @@
+import { useRecoverableDraft } from "@/components/admin/recoverable-draft";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getWorkspaceTeam, saveTeamTask } from "@/lib/admin-workspace.functions";
@@ -68,6 +69,8 @@ export function NotesManager() {
   const [todoTitle, setTodoTitle] = useState("");
   const [todoReminder, setTodoReminder] = useState("");
   const [todoBusy, setTodoBusy] = useState(false);
+  const noteRecovery=useRecoverableDraft(`note_${noteModal&&noteModal!=="new"?noteModal.id:"new"}`,{title:noteTitle,body:noteBody,color:noteColor},d=>{setNoteTitle(String(d["title"]??""));setNoteBody(String(d["body"]??""));setNoteColor(String(d["color"]??NOTE_COLORS[0]));},!!noteModal);
+  const taskRecovery=useRecoverableDraft(`task_${taskEdit?.id??"new"}`,{title:todoTitle,reminder:todoReminder,assignee,priority},d=>{setTodoTitle(String(d["title"]??""));setTodoReminder(String(d["reminder"]??""));setAssignee(String(d["assignee"]??""));setPriority(String(d["priority"]??"normal") as typeof priority);},!!todoTitle.trim(),!!todoTitle.trim());
 
   useEffect(() => {
     let ready = 0;
@@ -135,6 +138,7 @@ export function NotesManager() {
         });
         toast.success("Note updated");
       }
+      await noteRecovery.markSaved();
       setNoteModal(null);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save note");
@@ -165,6 +169,7 @@ export function NotesManager() {
     try {
       const reminderIso = todoReminder ? new Date(todoReminder).toISOString() : null;
       await taskMutation.mutateAsync({data:{...(taskEdit?{id:taskEdit.id}:{}),title,reminder_at:reminderIso,assigned_to:assignee,priority}});
+      await taskRecovery.markSaved();
       setTaskEdit(null);setAssignee("");setPriority("normal");
       setTodoTitle("");
       setTodoReminder("");
@@ -216,6 +221,7 @@ export function NotesManager() {
           <h3 className="text-[14px] font-semibold" style={{ color: dark.text }}>Todos & reminders</h3>
         </div>
         <div className="rounded-xl p-4 space-y-3" style={{ background: dark.card, border: `1px solid ${dark.border}` }}>
+          {taskRecovery.banner}
           <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
             <AInput
               value={todoTitle}
@@ -339,17 +345,18 @@ export function NotesManager() {
       {/* Note editor */}
       <AModal
         open={noteModal !== null}
-        onClose={() => setNoteModal(null)}
+        onClose={() => noteRecovery.close(()=>setNoteModal(null))}
         title={noteModal === "new" ? "New note" : "Edit note"}
         footer={
           <>
-            <AButton variant="ghost" onClick={() => setNoteModal(null)}>Cancel</AButton>
+            <AButton variant="ghost" onClick={() => noteRecovery.close(()=>setNoteModal(null))}>Cancel</AButton>
             <AButton onClick={saveNote}>
               <span className="inline-flex items-center gap-1.5"><FiCheck /> Save note</span>
             </AButton>
           </>
         }
       >
+        {noteRecovery.banner}
         <div className="space-y-3">
           <AInput value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} placeholder="Note title" />
           <ATextarea rows={6} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="Write your note…" />

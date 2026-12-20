@@ -34,7 +34,7 @@ export const bulkOrderAction = createServerFn({method:"POST"}).middleware([requi
       else if(["delivered","cancelled","refunded"].includes(String(o['status']))) throw new Error("Only active orders can be assigned.");
     }
     for(const o of orders){
-      const patch=data.action==="stage"?{status:data.target}:{assigned_manufacturer_id:data.target,manufacturer_id:data.target,assigned_manufacturer:String(manufacturer?.['company']??"")};
+      const patch=data.action==="stage"?{status:data.target}:{assigned_manufacturer_id:data.target,manufacturer_id:data.target,assigned_manufacturer:String(manufacturer?.['company']??""),manufacturer_name:String(manufacturer?.['company']??"")};
       tx.set("orders",o.id,{...patch,updated_at:at});
       tx.set("order_status_history",crypto.randomUUID(),{order_id:o.id,user_id:o['user_id']??null,status:data.action==="stage"?data.target:o['status'],note:data.reason,created_at:at,actor_id:context.userId,actor_name:actor,action:data.action,previous_status:o['status']});
       tx.set("admin_notes",`activity_${crypto.randomUUID()}`,{kind:"activity_event",item_kind:"order",item_id:o.id,item_label:o['order_number']??o.id,action:data.action==="stage"?"Order stage changed":"Manufacturer assigned",before:data.action==="stage"?o['status']:o['assigned_manufacturer_id']??"Unassigned",after:data.target,reason:data.reason,actor_id:context.userId,actor_name:actor,created_at:at});

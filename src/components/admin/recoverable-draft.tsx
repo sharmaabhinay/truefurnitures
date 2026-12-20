@@ -3,13 +3,15 @@ import { useBlocker } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useQuery } from '@tanstack/react-query';
 import { getAdminDraft,saveAdminDraft } from '@/lib/admin-drafts.functions';
+import { useAuth } from '@/lib/auth/auth-context';
 import { AButton,dark } from '@/components/admin/ui';
 
 /** Persists drafts only, never live product/content data. Restore is explicit. */
 export function useRecoverableDraft(key:string,snapshot:Record<string,unknown>,restore:(saved:Record<string,unknown>)=>void,enabled=true,dirtyOverride?:boolean){
+ const {user}=useAuth();
  const original=useRef(JSON.stringify(snapshot));const current=JSON.stringify(snapshot);const dirty=enabled&&(dirtyOverride ?? current!==original.current);
  const get=useServerFn(getAdminDraft);const save=useServerFn(saveAdminDraft);
- const saved=useQuery({queryKey:['admin-draft',key],queryFn:()=>get({data:{key}}),enabled,staleTime:0});
+ const saved=useQuery({queryKey:['admin-draft',user?.uid,key],queryFn:()=>get({data:{key}}),enabled,staleTime:0});
  const stored: Record<string,unknown>|null = saved.data?.snapshotJson ? JSON.parse(saved.data.snapshotJson) as Record<string,unknown>|null : null;
  const [status,setStatus]=useState('');const [dismissed,setDismissed]=useState(false);const paused=useRef(false);
  useEffect(()=>{original.current=current;paused.current=false;setDismissed(false);setStatus('');},[key,enabled]);
@@ -19,7 +21,7 @@ export function useRecoverableDraft(key:string,snapshot:Record<string,unknown>,r
  useEffect(()=>{
   if(!dirty||paused.current||saved.isPending)return;
   setStatus('Saving recovery draft…');
-  const timer=setTimeout(()=>{void persist(JSON.parse(current) as Record<string,unknown>).then(()=>setStatus('Recovery draft saved')).catch(()=>setStatus('Draft could not be saved — keep this form open.'));},900);
+  const timer=setTimeout(()=>{if(paused.current)return;void persist(JSON.parse(current) as Record<string,unknown>).then(()=>setStatus('Recovery draft saved')).catch(()=>setStatus('Draft could not be saved — keep this form open.'));},900);
   return ()=>clearTimeout(timer);
  },[current,dirty,saved.isPending]);
  useBlocker({shouldBlockFn:()=>dirty&&!paused.current&&!window.confirm('Leave these unsaved changes? A saved recovery draft can be restored when you reopen the editor.'),enableBeforeUnload:dirty&&!paused.current});

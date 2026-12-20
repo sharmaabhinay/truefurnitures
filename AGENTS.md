@@ -49,3 +49,5 @@
 - Checkout derives catalogue prices transactionally and verifies linked phones; trusted staff roles cannot place personal purchases, use customer coupons or initiate deposits, preventing self-discounts.
 - Subscription writes use normalized-email transaction keys; shared designs expose token-scoped projections; AI sessions require their signed-in owner; notification RPCs authorize owners or staff and use server-only helpers for signed webhooks; email text and CSV cells are escaped to prevent injection.
 - Remote imports use approved HTTPS CDNs, no redirects, bounded downloads and media signatures before upload; this prevents arbitrary fetches and executable imports.
+
+- Keep workspace metadata in staff-only admin_notes to reuse its access rules.

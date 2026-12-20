@@ -6,6 +6,7 @@ import { FiStar, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 import { getWorkspace, saveWorkspace } from "@/lib/admin-workspace.functions";
 import { emptyWorkspace, type Workspace, type OrderFilter } from "@/lib/admin-workspace";
+import { COL, fsGet } from "@/lib/db/firestore";
 import { useAuth } from "@/lib/auth/auth-context";
 import { AButton, AInput, AModal, dark } from "@/components/admin/ui";
 import { SEARCH_SECTIONS } from "@/lib/admin-search";
@@ -31,13 +32,13 @@ export function PinnedAndRecent(){
 export function RecentAdminWatcher(){
  const location=useLocation();const params=useParams({strict:false});const prefs=useWorkspacePreferences();
  const path=location.pathname;const id=('id' in params?params.id:undefined);
+ const kind: "order" | "customer" | "manufacturer" | null = path.startsWith('/admin/orders/')?"order":path.startsWith('/admin/customers/')?"customer":path.startsWith('/admin/manufacturers/')?"manufacturer":null;
+ const record=useQuery({queryKey:["workspace-recent-record",kind,id],queryFn:()=>fsGet<Record<string,unknown>>(kind==="order"?COL.orders:kind==="customer"?COL.profiles:COL.manufacturers,id??""),enabled:!!id&&!!kind,staleTime:60_000});
  useEffect(()=>{
-   if(prefs.isPending||prefs.isError||!id)return;
-   const kind: "order" | "customer" | "manufacturer" | null = path.startsWith('/admin/orders/')?"order":path.startsWith('/admin/customers/')?"customer":path.startsWith('/admin/manufacturers/')?"manufacturer":null;
-   if(!kind)return;
-   if(prefs.workspace.recent[0]?.id===id&&prefs.workspace.recent[0]?.kind===kind)return;
-   const heading=document.querySelector('h1,h2');const label=(heading?.textContent?.trim()||`${kind} ${id}`).slice(0,150);
+   if(prefs.isPending||prefs.isError||!id||!kind||record.isPending||record.isError||!record.data)return;
+   const label=String(record.data['order_number']??record.data['full_name']??record.data['company']??`${kind} ${id}`).slice(0,150);
+   if(prefs.workspace.recent[0]?.id===id&&prefs.workspace.recent[0]?.kind===kind&&prefs.workspace.recent[0]?.label===label)return;
    prefs.save({...prefs.workspace,recent:[{id,kind,label},...prefs.workspace.recent.filter(r=>!(r.id===id&&r.kind===kind))].slice(0,8)});
- },[path,id,prefs.isPending]);
+ },[path,id,kind,prefs.isPending,record.data]);
  return null;
 }
