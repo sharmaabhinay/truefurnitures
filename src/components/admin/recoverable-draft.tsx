@@ -24,7 +24,7 @@ export function useRecoverableDraft(key:string,snapshot:Record<string,unknown>,r
   const timer=setTimeout(()=>{if(paused.current)return;void persist(JSON.parse(current) as Record<string,unknown>).then(()=>setStatus('Recovery draft saved')).catch(()=>setStatus('Draft could not be saved — keep this form open.'));},900);
   return ()=>clearTimeout(timer);
  },[current,dirty,saved.isPending]);
- useBlocker({shouldBlockFn:()=>dirty&&!paused.current&&!window.confirm('Leave these unsaved changes? A saved recovery draft can be restored when you reopen the editor.'),enableBeforeUnload:dirty&&!paused.current});
+ useBlocker({disabled:!dirty||paused.current,shouldBlockFn:()=>dirty&&!paused.current&&!window.confirm('Leave these unsaved changes? A saved recovery draft can be restored when you reopen the editor.'),enableBeforeUnload:dirty&&!paused.current});
  const markSaved=async()=>{paused.current=true;original.current=current;setStatus('');setDismissed(true);await persist(null);};
  const close=(fn:()=>void)=>{if(!dirty||paused.current){fn();return;}if(window.confirm('Close without publishing these changes? You can restore the recovery draft later.')){void persist(JSON.parse(current) as Record<string,unknown>).then(fn).catch(()=>setStatus('Draft could not be saved — keep this form open.'));}};
  const banner=enabled?<div className="mb-3 rounded-lg p-3 text-xs" style={{background:dark.field,border:`1px solid ${dark.border}`,color:dark.mute}}>

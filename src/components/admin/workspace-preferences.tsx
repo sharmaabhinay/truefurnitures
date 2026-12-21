@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Link, useLocation, useParams } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Link, useLocation, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState, useRef } from "react";
 import { FiStar, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 import { getWorkspace, saveWorkspace } from "@/lib/admin-workspace.functions";
@@ -30,15 +30,21 @@ export function PinnedAndRecent(){
  return <div className="px-4 py-3 space-y-2">{prefs.workspace.pins.length>0&&<><h3 className="text-[10px] uppercase tracking-widest" style={{color:dark.mute}}>Pinned</h3>{prefs.workspace.pins.map(p=><Link key={p} to="/admin" search={{p}} className="block rounded-md px-2 py-1.5 text-xs hover:bg-white/5">{sections.find(s=>s.key===p)?.label??p}</Link>)}</>}{prefs.workspace.recent.length>0&&<><h3 className="pt-2 text-[10px] uppercase tracking-widest" style={{color:dark.mute}}>Recently opened</h3>{prefs.workspace.recent.slice(0,4).map(r=><Link key={`${r.kind}-${r.id}`} to={r.kind==="order"?"/admin/orders/$id":r.kind==="customer"?"/admin/customers/$id":r.kind==="manufacturer"?"/admin/manufacturers/$id":"/admin"} params={r.kind!=="section"?{id:r.id}:{}} search={r.kind==="section"?{p:r.id}:{}} className="block truncate rounded-md px-2 py-1.5 text-xs hover:bg-white/5">{r.label}</Link>)}</>}</div>;
 }
 export function RecentAdminWatcher(){
- const location=useLocation();const params=useParams({strict:false});const prefs=useWorkspacePreferences();
- const path=location.pathname;const id=('id' in params?params.id:undefined);
+ const location=useLocation();const params=useRouterState({select:state=>state.matches[state.matches.length-1]?.params});const prefs=useWorkspacePreferences();
+ const {user}=useAuth();const qc=useQueryClient();const alive=useRef(true);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+ const path=location.pathname;const id=(params&&'id' in params?params.id:undefined);
  const kind: "order" | "customer" | "manufacturer" | null = path.startsWith('/admin/orders/')?"order":path.startsWith('/admin/customers/')?"customer":path.startsWith('/admin/manufacturers/')?"manufacturer":null;
- const record=useQuery({queryKey:["workspace-recent-record",kind,id],queryFn:()=>fsGet<Record<string,unknown>>(kind==="order"?COL.orders:kind==="customer"?COL.profiles:COL.manufacturers,id??""),enabled:!!id&&!!kind,staleTime:60_000});
  useEffect(()=>{
-   if(prefs.isPending||prefs.isError||!id||!kind||record.isPending||record.isError||!record.data)return;
-   const label=String(record.data['order_number']??record.data['full_name']??record.data['company']??`${kind} ${id}`).slice(0,150);
-   if(prefs.workspace.recent[0]?.id===id&&prefs.workspace.recent[0]?.kind===kind&&prefs.workspace.recent[0]?.label===label)return;
-   prefs.save({...prefs.workspace,recent:[{id,kind,label},...prefs.workspace.recent.filter(r=>!(r.id===id&&r.kind===kind))].slice(0,8)});
- },[path,id,kind,prefs.isPending,record.data]);
+   if(prefs.isPending||prefs.isError||!id||!kind||!user)return;
+   // Complete the captured visit even if the user navigates before its label arrives.
+   void qc.fetchQuery({queryKey:["workspace-recent-record",kind,id],queryFn:()=>fsGet<Record<string,unknown>>(kind==="order"?COL.orders:kind==="customer"?COL.profiles:COL.manufacturers,id),staleTime:60_000}).then(record=>{
+     if(!alive.current||!record)return;
+     const workspace=qc.getQueryData<Workspace>(["admin-workspace",user.uid])??emptyWorkspace();
+     const label=String(record['order_number']??record['full_name']??record['company']??`${kind} ${id}`).slice(0,150);
+     if(workspace.recent[0]?.id===id&&workspace.recent[0]?.kind===kind&&workspace.recent[0]?.label===label)return;
+     prefs.save({...workspace,recent:[{id,kind,label},...workspace.recent.filter(r=>!(r.id===id&&r.kind===kind))].slice(0,8)});
+   }).catch(()=>toast.error("Recent history couldn’t be updated."));
+ },[id,kind,prefs.isPending]);
  return null;
 }
