@@ -61,7 +61,8 @@ async def main():
    for name in ['attention','orders','production','calendar','notes','activity']:
     await panel(name);await expect(page.get_by_role('main').get_by_text(re.compile('Loading')).filter(visible=True)).to_have_count(0,timeout=20000)
     overflow=await page.evaluate('document.documentElement.scrollWidth>window.innerWidth');assert not overflow,name+' overflows'
-   await page.screenshot(path=f'{ROOT}/mobile.png');print('Mobile panels: no horizontal overflow; page errors:',errors,flush=True)
+   await expect(page.get_by_role('button',name='Close menu',exact=True)).not_to_be_visible()
+   await page.screenshot(path=f'{ROOT}/mobile.png',animations='disabled');print('Mobile panels: no horizontal overflow; page errors:',errors,flush=True)
    assert not errors
    assert not unexpected_dialogs,unexpected_dialogs
   except Exception:
