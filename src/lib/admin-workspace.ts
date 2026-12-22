@@ -56,3 +56,11 @@ export const teamTaskSchema = z.object({ id:z.string().regex(/^[A-Za-z0-9_-]+$/)
 export function taskAssignmentError(assignee:string,team:string[]):string|null {return assignee&&!team.includes(assignee)?"Choose a current staff member.":null;}
 
 export function shouldReceiveTaskReminder(assignedTo:string|undefined,userId:string):boolean{return !assignedTo||assignedTo===userId;}
+
+/** Preferences never erase visits recorded while an older editor was open. */
+export function mergeWorkspacePreferences(saved:Workspace,incoming:Workspace):Workspace {
+ const recent=[...saved.recent,...incoming.recent].filter((r,i,all)=>all.findIndex(other=>other.kind===r.kind&&other.id===r.id)===i).slice(0,8);
+ return {...incoming,recent};
+}
+
+export function shouldWarnUnsavedDraft(dirty:boolean,paused:boolean):boolean{return dirty&&!paused;}

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireFirebaseAuth } from "@/lib/auth/firebase-auth-middleware";
-import { emptyWorkspace, workspaceSchema, stageMoveError, teamTaskSchema, type WorkOrder } from "@/lib/admin-workspace";
+import { emptyWorkspace, workspaceSchema, mergeWorkspacePreferences, stageMoveError, teamTaskSchema, type WorkOrder } from "@/lib/admin-workspace";
 const docId = z.string().regex(/^[A-Za-z0-9_-]+$/).max(128);
 export const getWorkspace = createServerFn({method:"GET"}).middleware([requireFirebaseAuth]).handler(async ({context})=>{
   const {requireWorkspaceStaff}=await import("./admin-workspace.server"); await requireWorkspaceStaff(context.userId);
@@ -11,9 +11,13 @@ export const getWorkspace = createServerFn({method:"GET"}).middleware([requireFi
 });
 export const saveWorkspace = createServerFn({method:"POST"}).middleware([requireFirebaseAuth]).inputValidator((d:unknown)=>workspaceSchema.parse(d)).handler(async({context,data})=>{
   const {requireWorkspaceStaff}=await import("./admin-workspace.server"); await requireWorkspaceStaff(context.userId);
-  const {adminSetDoc}=await import("./firebase-admin.server");
-  await adminSetDoc("admin_notes",`workspace_${context.userId}`,{kind:"workspace",owner_id:context.userId,workspace:data,updated_at:new Date().toISOString()});
-  return data;
+  const {adminTransaction}=await import("./firebase-admin.server");
+  return adminTransaction(async tx=>{
+    const key=`workspace_${context.userId}`;const row=await tx.get("admin_notes",key);
+    const workspace=mergeWorkspacePreferences(workspaceSchema.parse(row?.['workspace']??emptyWorkspace()),data);
+    tx.set("admin_notes",key,{kind:"workspace",owner_id:context.userId,workspace,updated_at:new Date().toISOString()});
+    return workspace;
+  });
 });
 export const bulkOrderAction = createServerFn({method:"POST"}).middleware([requireFirebaseAuth]).inputValidator((d:unknown)=>z.object({ids:z.array(docId).min(1).max(30),action:z.enum(["stage","assign"]),target:z.string().max(128),reason:z.string().trim().min(3).max(500)}).strict().parse(d)).handler(async({context,data})=>{
   const {requireWorkspaceStaff}=await import("./admin-workspace.server"); await requireWorkspaceStaff(context.userId);
@@ -63,4 +67,19 @@ export const saveTeamTask=createServerFn({method:"POST"}).middleware([requireFir
  const at=new Date().toISOString();const {id,...fields}=data;
  if(id){const current=await adminGetDoc("admin_todos",id);if(!current)throw new Error("Task no longer exists.");await adminSetDoc("admin_todos",id,{...fields,notified:current['reminder_at']===data.reminder_at?current['notified']??false:false,updated_at:at});return {id};}
  const newId=await adminAddDoc("admin_todos",{...fields,done:false,notified:false,created_by:context.userId,created_at:at});return {id:newId};
+});
+
+export const recordWorkspaceVisit = createServerFn({method:"POST"}).middleware([requireFirebaseAuth]).inputValidator((d:unknown)=>z.object({id:docId,kind:z.enum(["order","customer","manufacturer"])}).strict().parse(d)).handler(async({context,data})=>{
+  const {requireWorkspaceStaff}=await import("./admin-workspace.server");await requireWorkspaceStaff(context.userId);
+  const {adminGetDoc,adminTransaction}=await import("./firebase-admin.server");
+  const row=await adminGetDoc(data.kind==="order"?"orders":data.kind==="customer"?"profiles":"manufacturers",data.id);
+  if(!row||row['deleted_at'])throw new Error("This recently opened item is unavailable.");
+  const entry={...data,label:String(row['order_number']??row['full_name']??row['company']??data.id).slice(0,150)};
+  return adminTransaction(async tx=>{
+    const key=`workspace_${context.userId}`;const stored=await tx.get("admin_notes",key);
+    const workspace=workspaceSchema.parse(stored?.['workspace']??emptyWorkspace());
+    workspace.recent=[entry,...workspace.recent.filter(r=>!(r.id===entry.id&&r.kind===entry.kind))].slice(0,8);
+    tx.set("admin_notes",key,{kind:"workspace",owner_id:context.userId,workspace,updated_at:new Date().toISOString()});
+    return workspace;
+  });
 });

@@ -1,3 +1,5 @@
+import { shouldWarnUnsavedDraft } from "../src/lib/admin-workspace";
+import { mergeWorkspacePreferences } from "../src/lib/admin-workspace";
 import { describe,expect,it } from 'vitest';
 import { shouldReceiveTaskReminder,needsAttention,stageMoveError,matchesOrderFilter,calendarItems,workspaceSchema,teamTaskSchema,taskAssignmentError,type WorkOrder } from '../src/lib/admin-workspace';
 import { entityMutationSchema,activityChanges } from '../src/lib/admin-activity';
@@ -18,3 +20,12 @@ describe('admin daily-work rules',()=>{
  it('records changed values, not unchanged fields or timestamps',()=>{expect(activityChanges({base_price:68000,name:'Malwa'},{base_price:70000,name:'Malwa',updated_at:'today'})).toEqual([{field:'base_price',before:'68000',after:'70000'}]);});
  it('does not let an audited customer edit set roles or phone verification',()=>{expect(entityMutationSchema.safeParse({collection:'profiles',id:'customer',patch:{role:'admin'}}).success).toBe(false);expect(entityMutationSchema.safeParse({collection:'profiles',id:'customer',patch:{phone_verified:true}}).success).toBe(false);});
 });
+
+it('saving preferences cannot lose a recently recorded order',()=>{
+ const saved=workspaceSchema.parse({pins:[],filters:[],recent:[{id:'one',kind:'order',label:'TF-QA-ONE'}]});
+ const incoming=workspaceSchema.parse({pins:['calendar'],filters:[],recent:[]});
+ expect(mergeWorkspacePreferences(saved,incoming)).toEqual({...incoming,recent:saved.recent});
+});
+
+it('warns before leaving unpublished edits',()=>{expect(shouldWarnUnsavedDraft(true,false)).toBe(true);});
+it('never warns for a clean or successfully saved form',()=>{expect(shouldWarnUnsavedDraft(false,false)).toBe(false);expect(shouldWarnUnsavedDraft(true,true)).toBe(false);});

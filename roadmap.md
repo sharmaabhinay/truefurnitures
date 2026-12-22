@@ -1,14 +1,16 @@
 # Admin ease-of-use additions — in order
 - [x] 1. Search everything: staff-only search, grouped results, keyboard navigation and mobile layout; signed-in checks passed.
-- [ ] 2. Needs attention dashboard and actionable list.
-- [ ] 3. Saved order filters.
-- [ ] 4. Safe bulk order assignment/stage changes and selected invoice downloads.
-- [ ] 5. Validated production board.
-- [ ] 6. Delivery and visit calendar.
-- [ ] 7. Pinned/recent sections and orders.
-- [ ] 8. Todo ownership, priority and completion tracking.
-- [ ] 9. Activity history for changes made across the admin panel.
-- [ ] 10. Unsaved-change warnings and recoverable drafts.
+- [x] 2. Needs attention dashboard and actionable list.
+- [x] 3. Saved order filters.
+- [x] 4. Safe bulk order assignment/stage changes and selected invoice downloads.
+- [x] 5. Validated production board.
+- [x] 6. Delivery and visit calendar.
+- [x] 7. Pinned/recent sections and orders.
+- [x] 8. Todo ownership, priority and completion tracking.
+- [x] 9. Activity history for changes made across the admin panel.
+- [x] 10. Unsaved-change warnings and recoverable drafts.
+
+Signed-in walkthrough passed all ten additions, including saved-view/pin/recent persistence, atomic bulk rejection, selected PDF download, adjacent production move, task completion, audit history and explicit recovery. Six mobile panels passed without horizontal overflow; no browser page errors. All 162 unit tests passed. Temporary account and isolated test data removed.
 
 # Roadmap — fix issues from test report (Oct 2026)
 
