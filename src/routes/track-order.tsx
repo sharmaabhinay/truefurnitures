@@ -32,10 +32,10 @@ function Tracker() {
     catch { setError("We couldn’t load your order. Please try again."); } finally { setBusy(false); }
   }
   return <div className="min-h-screen bg-background text-foreground"><SiteHeader /><main className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-    <p className="text-sm text-muted-foreground mb-3">From our workshop to your home</p><h1 className="font-display text-4xl sm:text-5xl mb-4">Track your order</h1><p className="text-muted-foreground max-w-xl mb-8">Follow every stage of your sofa’s journey.</p>
+    <p className="text-sm text-muted-foreground mb-3">From our workshop to your home</p><h1 className="font-display text-4xl sm:text-5xl mb-4">Track your order</h1><p className="text-muted-foreground max-w-xl mb-8">Enter your order number and the phone number you ordered with to follow every stage of your sofa’s journey.</p>
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] items-end max-w-3xl mb-8">
       <label className="text-sm font-medium">Order number<input required maxLength={44} value={number} onChange={e => setNumber(e.target.value)} placeholder="TF-53433" autoComplete="off" className="block w-full rounded-md border border-input bg-background px-3 h-11 mt-2" /></label>
-      <label className="text-sm font-medium">Order phone <span className="text-muted-foreground font-normal">(for photos)</span><input type="tel" maxLength={20} value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" className="block w-full rounded-md border border-input bg-background px-3 h-11 mt-2" /></label>
+      <label className="text-sm font-medium">Phone number on the order<input required type="tel" inputMode="tel" maxLength={20} value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" className="block w-full rounded-md border border-input bg-background px-3 h-11 mt-2" /></label>
       <Button disabled={busy} type="submit" className="h-11">{busy ? <LoaderCircle className="animate-spin" /> : <Search />}{busy ? "Finding order…" : "Track order"}</Button>
     </form>
     {error && <p role="alert" className="text-destructive mb-6">{error}</p>}{result && <OrderTrackingCard order={result} />}

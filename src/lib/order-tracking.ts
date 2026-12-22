@@ -3,8 +3,13 @@ import { ORDER_STATUS_STEPS } from "./format";
 
 export const trackingInput = z.object({
   orderNumber: z.string().trim().toUpperCase().regex(/^TF-[A-Z0-9-]{3,40}$/, "Enter your order number, for example TF-53433."),
-  phone: z.string().trim().max(20).default(""),
+  phone: z.string().trim().max(20).refine(value => value.replace(/\D/g, "").length >= 10, "Enter the phone number used on the order."),
 });
+export const TRACKING_NOT_FOUND = "We couldn’t find an order with that order number and phone number.";
+/** An order number alone never opens an order: the caller must also supply the phone saved on it. */
+export function canTrackOrder(order: Record<string, unknown> | undefined, phone: string): order is Record<string, unknown> {
+  return !!order && !order['deleted_at'] && samePhone(order['phone'], phone);
+}
 export function samePhone(saved: unknown, supplied: string): boolean {
   const normalize = (value: string) => value.replace(/\D/g, "").replace(/^(?:0091|91)(?=\d{10}$)/, "");
   const input = normalize(supplied);

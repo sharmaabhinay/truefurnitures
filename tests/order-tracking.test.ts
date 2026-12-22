@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { publicOrder, samePhone, trackingInput } from "../src/lib/order-tracking";
+import { canTrackOrder, publicOrder, samePhone, trackingInput } from "../src/lib/order-tracking";
 const order = { order_number: "TF-53433", status: "in_production", phone: "9876543210", user_id: "private-id", delivery_address: "Private address", admin_notes: "Staff only", total: 90000, created_at: "2026-11-01", progress_photos: [{ url: "https://res.cloudinary.com/example/photo.jpg", caption: "Frame being made", created_at: "2026-11-20" }] };
 describe("Public order tracking", () => {
   it("shows exactly seven stages in delivery order", () => {
@@ -24,8 +24,21 @@ describe("Public order tracking", () => {
     expect(samePhone("9876543210", "9876543211")).toBe(false);
   });
   it("normalizes order numbers and rejects malformed lookup input", () => {
-    expect(trackingInput.parse({ orderNumber: " tf-53433 " }).orderNumber).toBe("TF-53433");
-    expect(trackingInput.safeParse({ orderNumber: "../orders" }).success).toBe(false);
+    expect(trackingInput.parse({ orderNumber: " tf-53433 ", phone: "98765 43210" }).orderNumber).toBe("TF-53433");
+    expect(trackingInput.safeParse({ orderNumber: "../orders", phone: "9876543210" }).success).toBe(false);
+  });
+  it("refuses a lookup by order number alone", () => {
+    expect(trackingInput.safeParse({ orderNumber: "TF-53433" }).success).toBe(false);
+    expect(trackingInput.safeParse({ orderNumber: "TF-53433", phone: "" }).success).toBe(false);
+    expect(trackingInput.safeParse({ orderNumber: "TF-53433", phone: "3210" }).success).toBe(false);
+  });
+  it("opens an order only for the phone saved on it", () => {
+    expect(canTrackOrder(order, "+91 98765 43210")).toBe(true);
+    expect(canTrackOrder(order, "")).toBe(false);
+    expect(canTrackOrder(order, "9876543211")).toBe(false);
+    expect(canTrackOrder({ ...order, phone: undefined }, "9876543210")).toBe(false);
+    expect(canTrackOrder({ ...order, deleted_at: "2026-12-01" }, "9876543210")).toBe(false);
+    expect(canTrackOrder(undefined, "9876543210")).toBe(false);
   });
   it("does not turn cancelled orders into a completed delivery timeline", () => {
     expect(publicOrder({ ...order, status: "cancelled" }, [{ status: "confirmed", created_at: "2026-11-02" }], false).steps[6]?.completed).toBe(false);
