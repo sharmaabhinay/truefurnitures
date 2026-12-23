@@ -13,7 +13,7 @@ import { videoEnabled, videoId, type VideoSettings } from "@/lib/video-settings"
 import { useBrand } from "@/lib/brand";
 import { downloadCsv } from "@/lib/export";
 import { toast } from "sonner";
-import showcase from "@/assets/sofa-living-room.mp4.asset.json";
+import showcase from "@/assets/sofa-vertical.mp4.asset.json";
 
 export function VideoManager() {
   const settings = useVideoSettings(); const brand = useBrand(); const qc = useQueryClient();

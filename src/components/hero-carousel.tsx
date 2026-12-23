@@ -10,8 +10,8 @@ import { ProductVideo } from "@/components/product-video";
 import { useVideoSettings } from "@/lib/use-video-settings";
 import { selectHeroVideo, videoEnabled } from "@/lib/video-settings";
 import { Button } from "@/components/ui/button";
-import showcaseVideo from "@/assets/sofa-living-room.mp4.asset.json";
-import showcasePoster from "@/assets/sofa-living-room.jpg.asset.json";
+import showcaseVideo from "@/assets/sofa-vertical.mp4.asset.json";
+import showcasePoster from "@/assets/sofa-vertical.jpg.asset.json";
 import { heroSlideVideo } from "@/lib/hero-slide-video";
 import { EditableImage, usePageSectionContent } from "@/components/page-sections";
 import { EditorialLink } from "@/components/editorial-link";
@@ -100,15 +100,15 @@ export function HeroCarousel() {
   const href = override?.buttonUrl || ("params" in original && original.params ? `/products/${original.params.slug}` : "/design");
 
   return (
-    <section className="relative min-h-[92vh] flex items-center overflow-hidden bg-[color:var(--brand-cream)]">
+    <section className={`relative min-h-[92vh] flex ${i === 3 ? "flex-col md:flex-row pb-16 md:pb-0" : ""} items-center overflow-hidden bg-[color:var(--brand-cream)]`}>
       {/* background image */}
       <div key={i} className="absolute inset-0">
-        {video ? (parseVideoSource(video)?.kind === "file" ? <HeroVideo key={video} url={video} poster={s.image} /> : <ProductVideo key={video} url={video} title="Homepage sofa video" productId="homepage" />) : <EditableImage imageKey={`hero:${i}`} data-editor-priority src={s.image} alt={override?.alt ?? imageAlt(`hero:${i}`, "")} aria-hidden fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover animate-kenburns" />}
+        {video && i !== 3 ? (parseVideoSource(video)?.kind === "file" ? <HeroVideo key={video} url={video} poster={s.image} /> : <ProductVideo key={video} url={video} title="Homepage sofa video" productId="homepage" />) : <EditableImage imageKey={`hero:${i}`} data-editor-priority src={s.image} alt={override?.alt ?? imageAlt(`hero:${i}`, "")} aria-hidden fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover animate-kenburns" />}
         <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--brand-cream)] via-[color:var(--brand-cream)]/70 md:via-[color:var(--brand-cream)]/50 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--brand-cream)]/60 via-transparent to-transparent md:hidden" />
       </div>
 
-      <div key={`c-${i}`} className="relative z-10 max-w-2xl px-6 md:px-20 py-16 sm:py-24 animate-slide-in">
+      <div key={`c-${i}`} className={`relative z-10 max-w-2xl px-6 md:px-20 ${i === 3 ? "pt-10 pb-6 md:py-24" : "py-16 sm:py-24"} animate-slide-in`}>
         <span className="text-[color:var(--brand-accent)] font-semibold tracking-[0.3em] uppercase text-[10px] sm:text-xs block mb-5 sm:mb-6">
           {s.eyebrow}
         </span>
@@ -128,6 +128,10 @@ export function HeroCarousel() {
           </Link>
         </div>
       </div>
+
+      {i === 3 && video && <div className="relative z-10 shrink-0 aspect-[9/16] h-[60vh] max-h-[680px] max-w-[calc(100%-48px)] md:h-[75vh] md:ml-auto md:mr-12 overflow-hidden rounded-2xl shadow-xl">
+        <HeroVideo key={video} url={video} poster={s.image} />
+      </div>}
 
       {/* dots */}
       <div className="absolute bottom-6 sm:bottom-10 left-6 md:left-20 z-10 flex gap-2">

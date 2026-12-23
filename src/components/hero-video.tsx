@@ -10,12 +10,19 @@ export function HeroVideo({ url, poster }: { url: string; poster: string }) {
     const video = ref.current;
     if (!video) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const play = () => {
+      if (document.visibilityState === "visible" && !reduced.matches) {
+        video.muted = true;
+        void video.play().catch(() => {});
+      } else video.pause();
+    };
+    document.addEventListener("visibilitychange", play);
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting && !reduced.matches) void video.play().catch(() => {});
+      if (entry?.isIntersecting) play();
       else video.pause();
     });
     observer.observe(video);
-    return () => { observer.disconnect(); video.pause(); };
+    return () => { document.removeEventListener("visibilitychange", play); observer.disconnect(); video.pause(); };
   }, [url]);
   if (failed) return <img src={poster} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />;
   // The clip is shown whole; a blurred copy of the scene fills the rest of the frame so
@@ -23,7 +30,7 @@ export function HeroVideo({ url, poster }: { url: string; poster: string }) {
   return (
     <div className="absolute inset-0 overflow-hidden">
       <img src={poster} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />
-      <video ref={ref} src={url} poster={poster} muted loop playsInline preload="metadata" aria-label="Homepage sofa video" onError={() => setFailed(true)} onPlaying={() => {
+      <video ref={ref} src={url} poster={poster} muted loop playsInline preload="auto" aria-label="Homepage sofa video" onError={() => setFailed(true)} onPlaying={() => {
         const video = ref.current;
         if (!video || counted.current === url || document.visibilityState !== "visible") return;
         const rect = video.getBoundingClientRect();
