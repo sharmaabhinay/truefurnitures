@@ -6,23 +6,35 @@ export function HeroVideo({ url, poster }: { url: string; poster: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const counted = useRef<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [needsPlay, setNeedsPlay] = useState(false);
+  const [autoplay, setAutoplay] = useState(false);
+  const attemptPlay = useRef<() => void>(() => {});
+  const userStarted = useRef(false);
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let disposed = false;
+    userStarted.current = false;
+    setFailed(false);
+    setAutoplay(!reduced.matches);
+    setNeedsPlay(reduced.matches);
+    video.defaultMuted = true;
     const play = () => {
-      if (document.visibilityState === "visible" && !reduced.matches) {
+      if (visible && document.visibilityState === "visible" && (!reduced.matches || userStarted.current)) {
         video.muted = true;
-        void video.play().catch(() => {});
+        void video.play().then(() => { if (!disposed) setNeedsPlay(false); }).catch(() => { if (!disposed) setNeedsPlay(true); });
       } else video.pause();
     };
+    attemptPlay.current = play;
     document.addEventListener("visibilitychange", play);
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) play();
-      else video.pause();
+      visible = Boolean(entry?.isIntersecting);
+      play();
     });
     observer.observe(video);
-    return () => { document.removeEventListener("visibilitychange", play); observer.disconnect(); video.pause(); };
+    return () => { disposed = true; attemptPlay.current = () => {}; document.removeEventListener("visibilitychange", play); observer.disconnect(); video.pause(); };
   }, [url]);
   if (failed) return <img src={poster} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />;
   // The clip is shown whole; a blurred copy of the scene fills the rest of the frame so
@@ -30,7 +42,7 @@ export function HeroVideo({ url, poster }: { url: string; poster: string }) {
   return (
     <div className="absolute inset-0 overflow-hidden">
       <img src={poster} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />
-      <video ref={ref} src={url} poster={poster} muted loop playsInline preload="auto" aria-label="Homepage sofa video" onError={() => setFailed(true)} onPlaying={() => {
+      <video ref={ref} src={url} poster={poster} autoPlay={autoplay} muted loop playsInline preload="auto" aria-label="Homepage sofa video" onCanPlay={() => attemptPlay.current()} onError={() => setFailed(true)} onPlaying={() => {
         const video = ref.current;
         if (!video || counted.current === url || document.visibilityState !== "visible") return;
         const rect = video.getBoundingClientRect();
@@ -41,6 +53,13 @@ export function HeroVideo({ url, poster }: { url: string; poster: string }) {
         window.__lovableEvents?.track?.("project.homepage_video_viewed", { video_id: (hash >>> 0).toString(16), placement: "homepage" });
         logVisitor({ type: "video_play", item: videoId(url), page: "/" });
       }} className="relative h-full w-full object-contain" />
+      {needsPlay && <button type="button" aria-label="Play sofa demo" className="absolute inset-0 m-auto h-fit w-fit rounded-full bg-primary px-5 py-3 text-sm text-primary-foreground shadow-lg" onClick={() => {
+        const video = ref.current;
+        if (!video) return;
+        userStarted.current = true;
+        video.muted = true;
+        void video.play().then(() => setNeedsPlay(false)).catch(() => setNeedsPlay(true));
+      }}>Play demo</button>}
     </div>
   );
 }

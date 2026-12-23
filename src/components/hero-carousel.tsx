@@ -100,7 +100,7 @@ export function HeroCarousel() {
   const href = override?.buttonUrl || ("params" in original && original.params ? `/products/${original.params.slug}` : "/design");
 
   return (
-    <section className={`relative min-h-[92vh] flex ${i === 3 ? "flex-col md:flex-row pb-16 md:pb-0" : ""} items-center overflow-hidden bg-[color:var(--brand-cream)]`}>
+    <section className={`relative flex ${i === 3 ? "min-h-[calc(100svh-72px)] md:min-h-[92vh] flex-col md:flex-row pb-14 md:pb-0" : "min-h-[92vh]"} items-center overflow-hidden bg-[color:var(--brand-cream)]`}>
       {/* background image */}
       <div key={i} className="absolute inset-0">
         {video && i !== 3 ? (parseVideoSource(video)?.kind === "file" ? <HeroVideo key={video} url={video} poster={s.image} /> : <ProductVideo key={video} url={video} title="Homepage sofa video" productId="homepage" />) : <EditableImage imageKey={`hero:${i}`} data-editor-priority src={s.image} alt={override?.alt ?? imageAlt(`hero:${i}`, "")} aria-hidden fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover animate-kenburns" />}
@@ -108,15 +108,15 @@ export function HeroCarousel() {
         <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--brand-cream)]/60 via-transparent to-transparent md:hidden" />
       </div>
 
-      <div key={`c-${i}`} className={`relative z-10 max-w-2xl px-6 md:px-20 ${i === 3 ? "pt-10 pb-6 md:py-24" : "py-16 sm:py-24"} animate-slide-in`}>
-        <span className="text-[color:var(--brand-accent)] font-semibold tracking-[0.3em] uppercase text-[10px] sm:text-xs block mb-5 sm:mb-6">
+      <div key={`c-${i}`} className={`relative z-10 max-w-2xl px-6 md:px-20 ${i === 3 ? "pt-5 pb-4 md:py-24" : "py-16 sm:py-24"} animate-slide-in`}>
+        <span className={`text-[color:var(--brand-accent)] font-semibold tracking-[0.3em] uppercase text-[10px] sm:text-xs block ${i === 3 ? "mb-3 md:mb-6" : "mb-5 sm:mb-6"}`}>
           {s.eyebrow}
         </span>
-        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display leading-[0.95] mb-6 sm:mb-8 text-balance">
+        <h1 className={`${i === 3 ? "text-3xl mb-3 md:mb-8" : "text-4xl mb-6 sm:mb-8"} sm:text-6xl md:text-7xl lg:text-8xl font-display leading-[0.95] text-balance`}>
           {s.title} <br className="hidden sm:block" />
           <span className="italic font-normal">{s.italic}</span>
         </h1>
-        <p className="text-base sm:text-lg text-[color:var(--brand-dark)]/70 mb-8 sm:mb-10 max-w-md font-light leading-relaxed">
+        <p className={`${i === 3 ? "text-sm mb-4 md:mb-10" : "text-base mb-8 sm:mb-10"} sm:text-lg text-[color:var(--brand-dark)]/70 max-w-md font-light leading-relaxed`}>
           {s.body}
         </p>
         <div className="flex flex-wrap gap-3 sm:gap-4">
@@ -129,7 +129,7 @@ export function HeroCarousel() {
         </div>
       </div>
 
-      {i === 3 && video && <div className="relative z-10 shrink-0 aspect-[9/16] h-[60vh] max-h-[680px] max-w-[calc(100%-48px)] md:h-[75vh] md:ml-auto md:mr-12 overflow-hidden rounded-2xl shadow-xl">
+      {i === 3 && video && <div className="relative z-10 shrink-0 aspect-[9/16] h-[40svh] max-h-[680px] max-w-[calc(100%-48px)] md:h-[75vh] md:ml-auto md:mr-12 overflow-hidden rounded-2xl shadow-xl">
         <HeroVideo key={video} url={video} poster={s.image} />
       </div>}
 
