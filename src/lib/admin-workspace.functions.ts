@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireFirebaseAuth } from "@/lib/auth/firebase-auth-middleware";
-import { emptyWorkspace, workspaceSchema, mergeWorkspacePreferences, stageMoveError, teamTaskSchema, type WorkOrder } from "@/lib/admin-workspace";
+import { emptyWorkspace, workspaceSchema, mergeWorkspacePreferences, stageMoveError, orderTransitionError, stageChangeRecords, teamTaskSchema, type WorkOrder } from "@/lib/admin-workspace";
 const docId = z.string().regex(/^[A-Za-z0-9_-]+$/).max(128);
 export const getWorkspace = createServerFn({method:"GET"}).middleware([requireFirebaseAuth]).handler(async ({context})=>{
   const {requireWorkspaceStaff}=await import("./admin-workspace.server"); await requireWorkspaceStaff(context.userId);
@@ -38,12 +38,32 @@ export const bulkOrderAction = createServerFn({method:"POST"}).middleware([requi
       else if(["delivered","cancelled","refunded"].includes(String(o['status']))) throw new Error("Only active orders can be assigned.");
     }
     for(const o of orders){
-      const patch=data.action==="stage"?{status:data.target}:{assigned_manufacturer_id:data.target,manufacturer_id:data.target,assigned_manufacturer:String(manufacturer?.['company']??""),manufacturer_name:String(manufacturer?.['company']??"")};
+      if(data.action==="stage"){
+        const rec=stageChangeRecords(o,data.target,data.reason,{id:context.userId,name:actor},at);
+        tx.set("orders",o.id,rec.order);tx.set("order_status_history",crypto.randomUUID(),rec.history);tx.set("admin_notes",`activity_${crypto.randomUUID()}`,rec.activity);
+        continue;
+      }
+      const patch={assigned_manufacturer_id:data.target,manufacturer_id:data.target,assigned_manufacturer:String(manufacturer?.['company']??""),manufacturer_name:String(manufacturer?.['company']??"")};
       tx.set("orders",o.id,{...patch,updated_at:at});
-      tx.set("order_status_history",crypto.randomUUID(),{order_id:o.id,user_id:o['user_id']??null,status:data.action==="stage"?data.target:o['status'],note:data.reason,created_at:at,actor_id:context.userId,actor_name:actor,action:data.action,previous_status:o['status']});
-      tx.set("admin_notes",`activity_${crypto.randomUUID()}`,{kind:"activity_event",item_kind:"order",item_id:o.id,item_label:o['order_number']??o.id,action:data.action==="stage"?"Order stage changed":"Manufacturer assigned",before:data.action==="stage"?o['status']:o['assigned_manufacturer_id']??"Unassigned",after:data.target,reason:data.reason,actor_id:context.userId,actor_name:actor,created_at:at});
+      tx.set("order_status_history",crypto.randomUUID(),{order_id:o.id,user_id:o['user_id']??null,status:o['status'],note:data.reason,created_at:at,actor_id:context.userId,actor_name:actor,action:data.action,previous_status:o['status']});
+      tx.set("admin_notes",`activity_${crypto.randomUUID()}`,{kind:"activity_event",item_kind:"order",item_id:o.id,item_label:o['order_number']??o.id,action:"Manufacturer assigned",before:o['assigned_manufacturer_id']??"Unassigned",after:data.target,reason:data.reason,actor_id:context.userId,actor_name:actor,created_at:at});
     }
     return {count:orders.length};
+  });
+});
+/** A single order's stage change from its own page: same rules, history and audit as the board. */
+export const moveOrderStage = createServerFn({method:"POST"}).middleware([requireFirebaseAuth]).inputValidator((d:unknown)=>z.object({id:docId,target:z.string().min(1).max(40),note:z.string().trim().max(500)}).strict().parse(d)).handler(async({context,data})=>{
+  const {requireWorkspaceStaff}=await import("./admin-workspace.server"); await requireWorkspaceStaff(context.userId);
+  const {adminTransaction,adminGetDoc}=await import("./firebase-admin.server");
+  const profile=await adminGetDoc("profiles",context.userId); const actor=String(profile?.['full_name']??context.email??"Staff");
+  const at=new Date().toISOString();
+  return adminTransaction(async tx=>{
+    const o=await tx.get("orders",data.id);
+    if(!o) throw new Error("This order no longer exists. Refresh and retry.");
+    const err=orderTransitionError(o as unknown as WorkOrder,data.target,data.note); if(err) throw new Error(err);
+    const rec=stageChangeRecords(o,data.target,data.note,{id:context.userId,name:actor},at);
+    tx.set("orders",o.id,rec.order);tx.set("order_status_history",crypto.randomUUID(),rec.history);tx.set("admin_notes",`activity_${crypto.randomUUID()}`,rec.activity);
+    return {status:data.target};
   });
 });
 export const listWorkspaceActivity=createServerFn({method:"GET"}).middleware([requireFirebaseAuth]).handler(async({context})=>{

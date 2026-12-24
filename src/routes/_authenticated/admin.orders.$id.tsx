@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { COL, fsGet, fsList, fsAdd, where } from "@/lib/db/firestore";
+import { COL, fsGet, fsList, where } from "@/lib/db/firestore";
 import { useAuth } from "@/lib/auth/auth-context";
 import { formatINR, formatDate, ORDER_STATUS_STEPS, statusIndex } from "@/lib/format";
 import { getAuthUserDetails } from "@/lib/admin-users.functions";
@@ -12,10 +12,14 @@ import { listAdminManufacturers } from "@/lib/admin-data.functions";
 import { sendOrderStatusEmail } from "@/lib/email.functions";
 import { useCarpenters } from "@/components/admin/carpenter-manager";
 import { toast } from "sonner";
+import { FiMessageCircle } from "react-icons/fi";
 import { OrderInvoiceButton } from "@/components/order-invoice-button";
 import { SendInvoiceButton } from "@/components/admin/send-invoice";
 import { buildSlotConfirmationUrl } from "@/lib/deposit-build";
 import { OrderProgressPhotos } from "@/components/admin/order-progress-photos";
+import { orderUpdateTemplates } from "@/lib/order-whatsapp";
+import { moveOrderStage } from "@/lib/admin-workspace.functions";
+import { orderTransitionError, type WorkOrder } from "@/lib/admin-workspace";
 
 export const Route = createFileRoute("/_authenticated/admin/orders/$id")({
   ssr: false,
@@ -52,6 +56,7 @@ function OrderDetail() {
   const qc = useQueryClient();
   const getAuth = useServerFn(getAuthUserDetails);
   const notifyCustomer = useServerFn(sendOrderStatusEmail);
+  const moveStage = useServerFn(moveOrderStage);
   const { data: carpenters } = useCarpenters();
   const loadManufacturers = useServerFn(listAdminManufacturers);
   const { data: manufacturers } = useQuery({
@@ -103,11 +108,10 @@ function OrderDetail() {
   const [notify, setNotify] = useState(true);
   const advanceStatus = useMutation({
     mutationFn: async (newStatus: string) => {
-      await fsUpdate(COL.orders, id, { status: newStatus });
       const note = statusNote.trim();
-      if (note) {
-        await fsAdd(COL.orderStatusHistory, { order_id: id, status: newStatus, note });
-      }
+      const blocked = order ? orderTransitionError(order as WorkOrder, newStatus, note) : null;
+      if (blocked) throw new Error(blocked);
+      await moveStage({ data: { id, target: newStatus, note } });
       if (notify && NOTIFIABLE.has(newStatus)) {
         const res = await notifyCustomer({ data: { orderId: id, status: newStatus, note: note || null } });
         return res as { sent: boolean; error?: string };
@@ -135,12 +139,9 @@ function OrderDetail() {
 
   const approveCancel = useMutation({
     mutationFn: async () => {
-      await fsUpdate(COL.orders, id, {
-        status: "cancelled",
-        cancelled_at: new Date().toISOString(),
-      });
+      await moveStage({ data: { id, target: "cancelled", note: "Cancellation approved" } });
     },
-    onSuccess: () => { toast.success("Cancellation approved"); qc.invalidateQueries({ queryKey: ["admin-order", id] }); },
+    onSuccess: () => { toast.success("Cancellation approved"); qc.invalidateQueries({ queryKey: ["admin-order", id] }); qc.invalidateQueries({ queryKey: ["admin-order-history", id] }); },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -169,12 +170,16 @@ function OrderDetail() {
   const size = (order.size_snapshot ?? {}) as { label?: string };
   const addons = (order.addons_snapshot ?? []) as Array<{ name?: string; price?: number }>;
   const currentIdx = (order.status as string) === "cancelled" ? -1 : statusIndex(order.status as string);
+  // Greyed out when no note could make the move valid; the server checks again.
+  const stageBlocked = (target: string) => target !== order.status && orderTransitionError(order as WorkOrder, target, "noted") !== null;
+  const customerName = profile?.full_name ?? order.customer_name ?? null;
+  const updates = orderUpdateTemplates(order.phone ?? profile?.phone ?? null, { status: String(order.status ?? ""), orderNumber: String(order.order_number ?? ""), sofaName: snap.name ?? "Custom sofa", balanceDue: Number(order.balance_due ?? 0), customerName, city: order.delivery_city ?? null, eta: order.expected_delivery_date ?? null });
 
   return (
     <div style={{ background: dark.bg, color: dark.text, minHeight: "100vh" }} className="pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         <AdminBackLink label="← Back" fallbackPanel="orders" muted className="text-xs uppercase tracking-widest" />
-        <div className="mt-4 flex flex-wrap gap-2"><OrderInvoiceButton order={order} customerName={profile?.full_name ?? order.customer_name ?? ""} shortcut /><SendInvoiceButton order={order} customerName={profile?.full_name ?? order.customer_name ?? ""} email={auth?.email ?? profile?.email ?? null} phone={order.phone ?? profile?.phone ?? null} />{(() => { const url = Number(order.deposit_paid ?? 0) > 0 && order.status === "in_production" ? buildSlotConfirmationUrl(order.phone ?? profile?.phone ?? null, { orderNumber: String(order.order_number ?? ""), sofaName: snap.name ?? "Custom sofa", depositPaid: Number(order.deposit_paid ?? 0), balanceDue: Number(order.balance_due ?? 0), eta: order.expected_delivery_date ?? null, customerName: profile?.full_name ?? order.customer_name ?? null }) : null; return url ? <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-3 py-2 text-xs font-bold uppercase tracking-widest border" style={{ borderColor: dark.accent, color: dark.accent }}>Send slot confirmation on WhatsApp</a> : null; })()}</div>
+        <div className="mt-4 flex flex-wrap gap-2"><OrderInvoiceButton order={order} customerName={profile?.full_name ?? order.customer_name ?? ""} shortcut /><SendInvoiceButton order={order} customerName={profile?.full_name ?? order.customer_name ?? ""} email={auth?.email ?? profile?.email ?? null} phone={order.phone ?? profile?.phone ?? null} />{(() => { const url = Number(order.deposit_paid ?? 0) > 0 && order.status === "in_production" ? buildSlotConfirmationUrl(order.phone ?? profile?.phone ?? null, { orderNumber: String(order.order_number ?? ""), sofaName: snap.name ?? "Custom sofa", depositPaid: Number(order.deposit_paid ?? 0), balanceDue: Number(order.balance_due ?? 0), eta: order.expected_delivery_date ?? null, customerName: profile?.full_name ?? order.customer_name ?? null }) : null; return url ? <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-3 py-2 text-xs font-bold uppercase tracking-widest border" style={{ borderColor: dark.accent, color: dark.accent }}>Send slot confirmation on WhatsApp</a> : null; })()}{updates.map((u) => <a key={u.key} href={u.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-widest border" style={{ borderColor: dark.accent, color: dark.accent }}><FiMessageCircle aria-hidden />WhatsApp: {u.label}</a>)}</div>
 
         <header className="mt-4 flex flex-wrap gap-4 items-start justify-between pb-6 border-b" style={{ borderColor: dark.border }}>
           <div>
@@ -236,26 +241,30 @@ function OrderDetail() {
               <div className="flex flex-wrap gap-2 mb-4">
                 <select
                   value={order.status}
+                  aria-label="Order stage"
+                  disabled={advanceStatus.isPending}
                   onChange={(e) => advanceStatus.mutate(e.target.value)}
                   className="rounded-md px-3 py-2 text-sm"
                   style={{ background: dark.bg, border: `1px solid ${dark.border}`, color: dark.text }}
                 >
                   {ORDER_STATUS_STEPS.map((s) => (
-                    <option key={s.key} value={s.key}>{s.label}</option>
+                    <option key={s.key} value={s.key} disabled={stageBlocked(s.key)}>{s.label}</option>
                   ))}
-                  <option value="cancellation_requested">Cancellation Requested</option>
-                  <option value="cancelled">Cancelled</option>
-                  <option value="refund_requested">Refund Requested</option>
-                  <option value="refunded">Refunded</option>
+                  <option value="cancellation_requested" disabled={stageBlocked("cancellation_requested")}>Cancellation Requested</option>
+                  <option value="cancelled" disabled={stageBlocked("cancelled")}>Cancelled</option>
+                  <option value="refund_requested" disabled={stageBlocked("refund_requested")}>Refund Requested</option>
+                  <option value="refunded" disabled={stageBlocked("refunded")}>Refunded</option>
                 </select>
                 <input
                   value={statusNote}
                   onChange={(e) => setStatusNote(e.target.value)}
-                  placeholder="Optional note for this status change…"
+                  aria-label="Note for this stage change"
+                  placeholder="Note — needed to move back, cancel or decline a request…"
                   className="flex-1 min-w-[200px] rounded-md px-3 py-2 text-sm"
                   style={{ background: dark.bg, border: `1px solid ${dark.border}`, color: dark.text }}
                 />
               </div>
+              <p className="mb-3 text-xs" style={{ color: dark.mute }}>Orders move forward one stage at a time once the 20% deposit is recorded. Greyed-out stages are not available from the current one.</p>
               <label className="flex items-center gap-2 mb-4 text-xs cursor-pointer" style={{ color: dark.mute }}>
                 <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
                 Email the customer automatically when the status changes

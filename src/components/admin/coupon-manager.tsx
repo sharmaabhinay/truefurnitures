@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { FiTag } from "react-icons/fi";
 import { COL, fsList, fsListSorted, fsAdd, fsUpdate, fsDelete, orderBy } from "@/lib/db/firestore";
 import { formatINR, formatDate } from "@/lib/format";
 import { ACard, AButton, AEmpty, AField, AInput, AModal, ASelect, ATextarea, AToggle, dark } from "./ui";
@@ -105,7 +106,7 @@ export function CouponManager() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <AButton onClick={() => setEditing({ id: "", ...BLANK } as Coupon)}>🏷️ Create coupon</AButton>
+        <AButton onClick={() => setEditing({ id: "", ...BLANK } as Coupon)} className="inline-flex items-center gap-1.5"><FiTag aria-hidden />Create coupon</AButton>
         <div className="flex-1" />
         <AInput placeholder="Search code…" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 200 }} />
       </div>
