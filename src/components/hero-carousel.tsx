@@ -74,8 +74,10 @@ export function HeroCarousel() {
   const settings = videoSettings.data ?? { disabled: [] };
   const configuredVideo = selectHeroVideo(settings, screen, brand);
   useEffect(() => {
+    // Keep the demo and its retry button mounted until the visitor chooses another slide.
+    if (i === 3) return;
     if (window.parent !== window && new URLSearchParams(window.location.search).get("sectionPreview") === "1") return;
-    const t = setTimeout(() => setI((v) => (v + 1) % slides.length), i === 3 ? 14000 : 6500);
+    const t = setTimeout(() => setI((v) => (v + 1) % slides.length), 6500);
     return () => clearTimeout(t);
   }, [i]);
   const selectedVideo = heroSlideVideo(i, configuredVideo, showcaseVideo.url);
