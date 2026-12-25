@@ -32,13 +32,13 @@
 - Store individual AI switches in a dedicated site-settings document, patch only the changed tool, and enforce persisted values on session opening and generation; unrelated CMS saves cannot re-enable tools.
 - Run unit tests with the standalone Vitest config, without the Start RPC transform, so server action mocks test handlers instead of generated network stubs.
 - Page Editor owns layout and brand/content subsections; content saves retain the existing settings document, while layouts remain isolated to prevent accidental overwrites.
-- Keep Page Editor tab navigation in a presentation-only control so its mobile and keyboard behavior can be checked without loading protected store data.
+- Keep Page Editor tabs in a presentation-only control so layout checks need no protected data.
 - Page Editor uses complete scoped surface/foreground tokens and a shared sticky save toolbar; this prevents inherited admin colors from hiding controls and keeps saving reachable during long edits.
 - Keep product editor tabs in a presentation-only control with wrapping mobile rows and roving keyboard focus so every section stays reachable without protected data in layout checks.
 - Checkout coupon checks run again inside an atomic order transaction and use a per-account checkout receipt for retry idempotency; client discounts never determine recorded totals.
 - Mount one customer WhatsApp CTA in the shared root, using the saved brand number and shared visitor storage; staff reports aggregate UTC events and treat clicks only as handoffs, not confirmed messages.
 - Product and homepage videos reuse signed Cloudinary uploads or same-origin asset paths; validate the media and canonical social embeds, defer third-party players until requested, and keep homepage playback muted with reduced-motion and image fallbacks to avoid slowing entry.
-- Licensed illustrative sofa footage uses CDN asset pointers on hero slide four, loads only when selected, and retains source attribution separately; CMS screen-specific videos remain on slide one without disabling carousel navigation.
+- Hero slide four plays licensed illustrative footage from CDN asset pointers, loaded only when selected, with attribution kept separately; CMS videos stay on slide one.
 - Video frames fit their clip: the product-video frame takes the clip's own aspect ratio (capped for portrait clips) and hero/showcase footage plays whole over a blurred fill, so nothing is cropped or letterboxed.
 - Product video visibility uses the last saved settings, not background query errors; transient refresh failures must not unmount a playing clip or override an explicit disable.
 - Order tracking requires the order's saved phone or its signed-in owner before any lookup result, answers misses and mismatches identically, and returns an explicit safe projection; guessable order numbers reveal nothing.
@@ -51,4 +51,4 @@
 - Remote imports use approved HTTPS CDNs, no redirects, bounded downloads and media signatures before upload; this prevents arbitrary fetches and executable imports.
 
 - Keep workspace metadata in staff-only admin_notes to reuse its access rules.
-- Staff order stage changes from any screen go through the shared transition rule and record builders in admin-workspace inside one server transaction; this keeps the order page, board and bulk moves from diverging in rules, history or audit.
+- Staff order stage changes use the shared admin-workspace transition rule and record builders in one server transaction; this keeps every screen's rules and history identical.
