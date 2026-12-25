@@ -51,3 +51,4 @@
 - Remote imports use approved HTTPS CDNs, no redirects, bounded downloads and media signatures before upload; this prevents arbitrary fetches and executable imports.
 
 - Keep workspace metadata in staff-only admin_notes to reuse its access rules.
+- Staff order stage changes from any screen go through the shared transition rule and record builders in admin-workspace inside one server transaction; this keeps the order page, board and bulk moves from diverging in rules, history or audit.

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FiTag } from "react-icons/fi";
+import { FiLoader, FiTag } from "react-icons/fi";
 import { COL, fsList, fsListSorted, fsAdd, fsUpdate, fsDelete, orderBy } from "@/lib/db/firestore";
 import { formatINR, formatDate } from "@/lib/format";
 import { ACard, AButton, AEmpty, AField, AInput, AModal, ASelect, ATextarea, AToggle, dark } from "./ui";
@@ -112,9 +112,9 @@ export function CouponManager() {
       </div>
 
       {isLoading ? (
-        <ACard><AEmpty icon="⏳" text="Loading coupons…" /></ACard>
+        <ACard><AEmpty icon={<FiLoader className="animate-spin" aria-hidden />} text="Loading coupons…" /></ACard>
       ) : rows.length === 0 ? (
-        <ACard><AEmpty icon="🏷️" text="No coupons yet. Create your first offer." /></ACard>
+        <ACard><AEmpty icon={<FiTag aria-hidden />} text="No coupons yet. Create your first offer." /></ACard>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((c) => {

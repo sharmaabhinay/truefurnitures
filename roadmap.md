@@ -1,3 +1,8 @@
+# Admin follow-ups — December 2026
+- [x] Order page stage changes use the same rules, history and audit as the Production board; signed-in check: back without a note refused, forward one step saved, skipped stages greyed out, noted correction shown in Activity history.
+- [x] One-click WhatsApp updates (workshop, dispatch, balance reminder) on order pages, offered only at matching stages.
+- [x] Coupon screen emojis replaced with icons.
+
 # Admin ease-of-use additions — in order
 - [x] 1. Search everything: staff-only search, grouped results, keyboard navigation and mobile layout; signed-in checks passed.
 - [x] 2. Needs attention dashboard and actionable list.

@@ -1,7 +1,7 @@
 import { shouldWarnUnsavedDraft } from "../src/lib/admin-workspace";
 import { mergeWorkspacePreferences } from "../src/lib/admin-workspace";
 import { describe,expect,it } from 'vitest';
-import { shouldReceiveTaskReminder,needsAttention,stageMoveError,matchesOrderFilter,calendarItems,workspaceSchema,teamTaskSchema,taskAssignmentError,type WorkOrder } from '../src/lib/admin-workspace';
+import { shouldReceiveTaskReminder,needsAttention,stageMoveError,orderTransitionError,stageChangeRecords,matchesOrderFilter,calendarItems,workspaceSchema,teamTaskSchema,taskAssignmentError,type WorkOrder } from '../src/lib/admin-workspace';
 import { entityMutationSchema,activityChanges } from '../src/lib/admin-activity';
 const order:WorkOrder={id:'one',order_number:'TF-123',status:'in_production',total:68000,deposit_paid:13600,expected_delivery_date:'2026-12-10',delivery_city:'Indore'};
 describe('admin daily-work rules',()=>{
@@ -29,3 +29,41 @@ it('saving preferences cannot lose a recently recorded order',()=>{
 
 it('warns before leaving unpublished edits',()=>{expect(shouldWarnUnsavedDraft(true,false)).toBe(true);});
 it('never warns for a clean or successfully saved form',()=>{expect(shouldWarnUnsavedDraft(false,false)).toBe(false);expect(shouldWarnUnsavedDraft(true,true)).toBe(false);});
+
+describe('single order stage changes follow the board rules',()=>{
+ it('moves forward one stage only, and only with the recorded 20% deposit',()=>{
+  expect(orderTransitionError(order,'quality_check','')).toBeNull();
+  expect(orderTransitionError(order,'shipped','Skipping ahead')).toContain('one stage');
+  expect(orderTransitionError(order,'delivered','Skipping ahead')).toContain('one stage');
+  expect(orderTransitionError({...order,deposit_paid:13599},'quality_check','')).toContain('20%');
+ });
+ it('needs a written note to move back, cancel or record a customer request',()=>{
+  expect(orderTransitionError(order,'confirmed','')).toContain('note');
+  expect(orderTransitionError(order,'confirmed','Advanced by mistake')).toBeNull();
+  expect(orderTransitionError(order,'cancelled','')).toContain('note');
+  expect(orderTransitionError(order,'cancelled','Customer called to cancel')).toBeNull();
+  expect(orderTransitionError(order,'cancellation_requested','Asked by phone')).toBeNull();
+ });
+ it('declines a customer request back to a stage only with a note and the deposit',()=>{
+  const asked={...order,status:'cancellation_requested'};
+  expect(orderTransitionError(asked,'in_production','')).toContain('note');
+  expect(orderTransitionError(asked,'in_production','Customer changed their mind')).toBeNull();
+  expect(orderTransitionError({...asked,deposit_paid:0},'in_production','Customer changed their mind')).toContain('20%');
+ });
+ it('refuses refunds without an amount, unpaid refund requests and changes to ended orders',()=>{
+  expect(orderTransitionError(order,'refunded','Refund')).toContain('Mark refunded');
+  expect(orderTransitionError({...order,deposit_paid:0},'refund_requested','Wants money back')).toContain('No payment');
+  expect(orderTransitionError({...order,status:'delivered'},'refund_requested','Damaged on arrival')).toBeNull();
+  expect(orderTransitionError({...order,status:'delivered'},'out_for_delivery','Undo')).toContain('no longer active');
+  expect(orderTransitionError({...order,status:'cancelled'},'in_production','Reopen')).toContain('no longer active');
+  expect(orderTransitionError(order,'in_production','Same')).toContain('already');
+  expect(orderTransitionError({...order,deleted_at:'today'},'quality_check','')).toContain('Trash');
+ });
+ it('records who changed the stage, from what, and stamps cancellations',()=>{
+  const rec=stageChangeRecords({id:'one',order_number:'TF-123',user_id:'customer',status:'in_production'},'cancelled','Customer called',{id:'staff',name:'Team member'},'2026-12-24T10:00:00.000Z');
+  expect(rec.order).toEqual({status:'cancelled',updated_at:'2026-12-24T10:00:00.000Z',cancelled_at:'2026-12-24T10:00:00.000Z'});
+  expect(rec.history).toMatchObject({order_id:'one',status:'cancelled',previous_status:'in_production',note:'Customer called',actor_name:'Team member'});
+  expect(rec.activity).toMatchObject({item_label:'TF-123',before:'in_production',after:'cancelled',actor_id:'staff'});
+  expect(stageChangeRecords({id:'one',status:'in_production'},'quality_check','',{id:'staff',name:'T'},'x').order).toEqual({status:'quality_check',updated_at:'x'});
+ });
+});
