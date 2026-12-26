@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { canonicalLink, ogUrl, pageUrl } from "@/lib/site-url";
 import { useFeatures } from "@/lib/brand";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, queryOptions } from "@tanstack/react-query";
@@ -56,12 +57,24 @@ export const Route = createFileRoute("/collections")({
   head: () => ({
     meta: [
       { title: "Collections — True Furniture's" },
-      { name: "description", content: "Explore our full catalog of fully customizable, hand-tailored sofas. Every silhouette is available for material, colour and size customization." },
+      { name: "description", content: "Explore our full catalogue of hand-tailored sofas. Customize the material, colour and size of every silhouette." },
       { property: "og:title", content: "Collections — True Furniture's" },
       { property: "og:description", content: "Browse every silhouette in our fully customizable sofa collection." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ogUrl("/collections"),
     ],
+    links: [canonicalLink("/collections")],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Collections — True Furniture's",
+        url: pageUrl("/collections"),
+        isPartOf: { "@type": "WebSite", name: "True Furniture's", url: pageUrl("/") },
+      }),
+    }],
   }),
   loader: async ({ context }) => context.queryClient.ensureQueryData(sofasQuery),
   component: Collections,
@@ -186,7 +199,7 @@ function Collections() {
                   </div>
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="text-xl font-display">{s.name}</h3>
+                      <h2 className="text-xl font-display">{s.name}</h2>
                       <p className="text-[10px] uppercase tracking-widest text-[color:var(--brand-dark)]/40 mt-1">{s.tagline}</p>
                     </div>
                     <span className="text-sm font-medium whitespace-nowrap">{formatINR(Number(s.base_price))}</span>

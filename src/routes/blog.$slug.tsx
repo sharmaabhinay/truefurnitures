@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -45,14 +46,14 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
         { property: "og:type", content: "article" },
-        { property: "og:url", content: path },
+        ogUrl(path),
         ...(loaderData.cover_image ? [
           { property: "og:image", content: loaderData.cover_image },
           { name: "twitter:image", content: loaderData.cover_image },
         ] : []),
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [{ rel: "canonical", href: path }],
+      links: [canonicalLink(path)],
       scripts: [{
         type: "application/ld+json",
         children: JSON.stringify({

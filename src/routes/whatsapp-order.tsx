@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -35,7 +36,9 @@ export const Route = createFileRoute("/whatsapp-order")({
       { property: "og:description", content: "Save your custom sofa order request to My Orders and continue directly on WhatsApp." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      ogUrl("/whatsapp-order"),
     ],
+    links: [canonicalLink("/whatsapp-order")],
   }),
   component: WhatsappOrderPage,
 });

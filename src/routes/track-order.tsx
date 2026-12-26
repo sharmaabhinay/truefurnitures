@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +15,8 @@ import { useAuth } from "@/lib/auth/auth-context";
 export const Route = createFileRoute("/track-order")({ head: () => ({ meta: [
   { title: "Track your sofa order — True Furniture's" }, { name: "description", content: "Follow your sofa through seven stages, from deposit to home delivery, and see your workshop updates." },
   { property: "og:title", content: "Track your sofa order — True Furniture's" }, { property: "og:description", content: "Your sofa's journey from our workshop to your home." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
-] }), component: Tracker });
+  ogUrl("/track-order"),
+], links: [canonicalLink("/track-order")] }), component: Tracker });
 
 function Tracker() {
   const { user } = useAuth();

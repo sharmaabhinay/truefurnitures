@@ -1,4 +1,5 @@
 import { useFeatures } from "@/lib/brand";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SectionDisabled } from "@/components/section-disabled";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -17,9 +18,9 @@ export const Route = createFileRoute("/careers")({
       { name: "description", content: "Join True Furniture's — hand-tailored bespoke sofas in Indore & Ujjain. Open roles across craft, design, and delivery." },
       { property: "og:title", content: "Careers — True Furniture's" },
       { property: "og:description", content: "Open roles at True Furniture's in Indore & Ujjain." },
-      { property: "og:url", content: "/careers" },
+      ogUrl("/careers"),
     ],
-    links: [{ rel: "canonical", href: "/careers" }],
+    links: [canonicalLink("/careers")],
   }),
   component: Careers,
 });

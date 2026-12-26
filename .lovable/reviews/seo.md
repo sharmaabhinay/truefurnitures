@@ -24,3 +24,9 @@ No Search Console account is available here. Google indexing, impressions and ac
 Semrush's India data estimates 1,000 monthly searches for “custom sofa” and 1,600 for “furniture shops in indore”. Exact local sofa keywords and this site's visibility returned no data; their demand and rankings are unknown.
 
 Approval means recheck and address applicable findings, preserving real catalogue facts, public-page access rules and existing page addresses. Publication and account connections are separate actions.
+
+## Fixes applied: 26 December 2026
+
+Approved and addressed: crawler rules and sitemap now use the site address; every public page has its own canonical address and matching share address; homepage and default titles are shortened and distinct; the Collections description is shortened; the brand name is consistent; both header search boxes have accessible names; Collections product names follow the page heading; product details include the photo and address; Collections has page details for search engines.
+
+Still open: the leather sofa guide (waiting for confirmed product facts) and showroom opening hours in the business details (waiting for the real hours).

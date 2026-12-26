@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -9,9 +10,9 @@ export const Route = createFileRoute("/terms")({
       { name: "description", content: "Terms governing purchases, deposits, delivery, and warranty for orders placed with True Furniture's." },
       { property: "og:title", content: "Terms of Service — True Furniture's" },
       { property: "og:description", content: "Our terms for orders, deposits, and delivery." },
-      { property: "og:url", content: "/terms" },
+      ogUrl("/terms"),
     ],
-    links: [{ rel: "canonical", href: "/terms" }],
+    links: [canonicalLink("/terms")],
   }),
   component: Terms,
 });

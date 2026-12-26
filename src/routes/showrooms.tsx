@@ -1,4 +1,5 @@
 import { useFeatures } from "@/lib/brand";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SectionDisabled } from "@/components/section-disabled";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, queryOptions } from "@tanstack/react-query";
@@ -41,7 +42,9 @@ export const Route = createFileRoute("/showrooms")({
       { name: "description", content: "Visit our flagship showroom in Indore or our studio in Ujjain. Experience every fabric, frame and finish in person." },
       { property: "og:title", content: "Showrooms — Indore & Ujjain" },
       { property: "og:description", content: "Visit the True Furniture's showroom in Indore or the Ujjain studio." },
+      ogUrl("/showrooms"),
     ],
+    links: [canonicalLink("/showrooms")],
   }),
   component: Showrooms,
 });

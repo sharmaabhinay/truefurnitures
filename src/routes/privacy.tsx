@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -9,9 +10,9 @@ export const Route = createFileRoute("/privacy")({
       { name: "description", content: "How True Furniture's collects, uses, and protects the personal information of our customers in Indore, Ujjain, and across India." },
       { property: "og:title", content: "Privacy Policy — True Furniture's" },
       { property: "og:description", content: "How True Furniture's handles your personal information." },
-      { property: "og:url", content: "/privacy" },
+      ogUrl("/privacy"),
     ],
-    links: [{ rel: "canonical", href: "/privacy" }],
+    links: [canonicalLink("/privacy")],
   }),
   component: Privacy,
 });

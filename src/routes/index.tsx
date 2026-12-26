@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { useFeatures } from "@/lib/brand";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -22,13 +23,15 @@ import simulatorPreview from "@/assets/simulator-preview.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "True Furniture's — Fully Customizable Furniture | Indore & Ujjain" },
+      { title: "True Furniture's — Custom Sofas in Indore & Ujjain" },
       { name: "description", content: "Fully customizable sofas designed in 3D. Choose fabric, colour, size and finish — hand-tailored in Indore & Ujjain." },
-      { property: "og:title", content: "True Furniture's — Fully Customizable Furniture | Indore & Ujjain" },
+      { property: "og:title", content: "True Furniture's — Custom Sofas in Indore & Ujjain" },
       { property: "og:description", content: "Fully customizable sofas designed in 3D. Choose fabric, colour, size and finish — hand-tailored in Indore & Ujjain." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ogUrl("/"),
     ],
+    links: [canonicalLink("/")],
   }),
   component: Home,
 });

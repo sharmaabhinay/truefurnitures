@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SITE_ORIGIN } from "@/lib/site-url";
 import {
   Outlet,
   Link,
@@ -89,16 +90,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "True Furniture's — Fully Customizable Furniture | Indore & Ujjain" },
+      { title: "True Furniture's — Fully Customizable Furniture" },
       { name: "description", content: "Fully customizable sofas designed in 3D. Choose fabric, colour, size and finish — hand-tailored in Indore & Ujjain." },
       { name: "author", content: "True Furniture's" },
-      { property: "og:title", content: "True Furniture's — Fully Customizable Furniture | Indore & Ujjain" },
+      { property: "og:title", content: "True Furniture's — Fully Customizable Furniture" },
       { property: "og:description", content: "Fully customizable sofas designed in 3D. Choose fabric, colour, size and finish — hand-tailored in Indore & Ujjain." },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "True Furniture's" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "True Furniture's — Fully Customizable Furniture | Indore & Ujjain" },
-      { name: "twitter:description", content: "Fully customizable sofas designed in 3D. Choose fabric, colour, size and finish — hand-tailored in Indore & Ujjain." },
     ],
       links: [
       {
@@ -122,6 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "FurnitureStore",
           name: "True Furniture's",
           slogan: "Fully Customizable Furniture",
+          url: SITE_ORIGIN,
           description:
             "True Furniture's — fully customizable sofas designed in 3D. Hand-tailored in Indore & Ujjain.",
           telephone: "+91 77738 96496",

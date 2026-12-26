@@ -1,4 +1,5 @@
 import { useFeatures } from "@/lib/brand";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SectionDisabled } from "@/components/section-disabled";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -19,7 +20,9 @@ export const Route = createFileRoute("/book-visit")({
       { property: "og:description", content: "Private appointments at our Indore & Ujjain showrooms." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      ogUrl("/book-visit"),
     ],
+    links: [canonicalLink("/book-visit")],
   }),
   component: BookVisit,
 });

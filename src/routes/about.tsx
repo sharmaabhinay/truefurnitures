@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -9,7 +10,9 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: "The story behind True Furniture's — a bespoke custom sofa house serving Indore, Ujjain and the discerning homes of Madhya Pradesh." },
       { property: "og:title", content: "The Atelier — True Furniture's" },
       { property: "og:description", content: "Bespoke custom sofas, hand-tailored in Central India." },
+      ogUrl("/about"),
     ],
+    links: [canonicalLink("/about")],
   }),
   component: About,
 });

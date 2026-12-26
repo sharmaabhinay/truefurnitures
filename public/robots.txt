@@ -11,4 +11,4 @@ Disallow: /my-designs
 Disallow: /reset-password
 Disallow: /api/
 
-Sitemap: https://project--457d33ec-429c-4ee3-b069-5856f6428284.lovable.app/sitemap.xml
+Sitemap: https://truefurnitures.lovable.app/sitemap.xml

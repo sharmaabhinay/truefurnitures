@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
@@ -19,7 +20,9 @@ export const Route = createFileRoute("/auth")({
       { property: "og:description", content: "Access your account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      ogUrl("/auth"),
     ],
+    links: [canonicalLink("/auth")],
   }),
   component: Auth,
 });

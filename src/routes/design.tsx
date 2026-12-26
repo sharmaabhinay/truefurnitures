@@ -1,4 +1,5 @@
 import { useFeatures } from "@/lib/brand";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SectionDisabled } from "@/components/section-disabled";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, queryOptions } from "@tanstack/react-query";
@@ -50,7 +51,9 @@ export const Route = createFileRoute("/design")({
       { property: "og:description", content: "Open the 3D atelier — customize every inch of your sofa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ogUrl("/design"),
     ],
+    links: [canonicalLink("/design")],
   }),
   component: DesignPicker,
 });

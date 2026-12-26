@@ -168,6 +168,7 @@ export function SiteHeader() {
                 onChange={(e) => { setQ(e.target.value); setSearchOpen(true); }}
                 onFocus={() => setSearchOpen(true)}
                 onKeyDown={(e) => { if (e.key === "Enter") runSearch(); if (e.key === "Escape") setSearchOpen(false); }}
+                aria-label="Search sofas and fabrics"
                 placeholder="Search sofas, fabrics…"
                 className="w-40 lg:w-56 px-2 py-2 text-xs bg-transparent focus:outline-none placeholder:text-[color:var(--brand-dark)]/40"
               />
@@ -387,7 +388,8 @@ export function SiteHeader() {
                   type="text"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search sofas, fabrics…"
+                  aria-label="Search sofas and fabrics"
+                placeholder="Search sofas, fabrics…"
                   className="w-full px-3 py-3 text-sm bg-transparent focus:outline-none placeholder:text-[color:var(--brand-dark)]/40"
                 />
               </div>

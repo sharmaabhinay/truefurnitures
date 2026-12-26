@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { useState } from "react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/site-header";
@@ -12,7 +13,9 @@ export const Route = createFileRoute("/contact")({
       { name: "description", content: "Speak with a design consultant. WhatsApp, email or visit our showrooms in Indore and Ujjain." },
       { property: "og:title", content: "Contact — True Furniture's" },
       { property: "og:description", content: "Speak with a design consultant in Indore or Ujjain." },
+      ogUrl("/contact"),
     ],
+    links: [canonicalLink("/contact")],
   }),
   component: Contact,
 });

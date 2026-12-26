@@ -1,4 +1,5 @@
 import { useFeatures } from "@/lib/brand";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SectionDisabled } from "@/components/section-disabled";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, queryOptions, useSuspenseQuery } from "@tanstack/react-query";
@@ -21,7 +22,9 @@ export const Route = createFileRoute("/gallery")({
       { property: "og:description", content: "Customer living rooms, local stories and sofas made for home." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ogUrl("/gallery"),
     ],
+    links: [canonicalLink("/gallery")],
   }),
   component: Gallery,
 });

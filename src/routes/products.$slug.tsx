@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { canonicalLink, ogUrl, pageUrl } from "@/lib/site-url";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
@@ -140,11 +141,13 @@ export const Route = createFileRoute("/products/$slug")({
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Sofa unavailable — True Furniture's" }, { name: "description", content: "This sofa is currently unavailable. Explore the True Furniture catalogue." }, { property: "og:title", content: "Sofa unavailable — True Furniture's" }, { property: "og:description", content: "Explore the True Furniture sofa catalogue." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] };
+      return { meta: [{ title: "Sofa unavailable — True Furniture's" }, { name: "description", content: "This sofa is currently unavailable. Explore the True Furniture's catalogue." }, { property: "og:title", content: "Sofa unavailable — True Furniture's" }, { property: "og:description", content: "Explore the True Furniture sofa catalogue." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] };
     }
     const title = loaderData.seo_title ?? `${loaderData.name} — True Furniture's`;
     const desc = loaderData.seo_description ?? loaderData.tagline ?? "Fully customizable sofa hand-tailored in Indore & Ujjain.";
     const path = `/products/${params.slug}`;
+    const hero = loaderData.hero_image;
+    const image = hero?.startsWith("https://") ? hero : hero?.startsWith("/") ? pageUrl(hero) : null;
     return {
       meta: [
         { title },
@@ -152,16 +155,16 @@ export const Route = createFileRoute("/products/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
         { property: "og:type", content: "product" },
-        ...(loaderData.hero_image?.startsWith("https://") ? [
-          { property: "og:image", content: loaderData.hero_image },
-          { name: "twitter:image", content: loaderData.hero_image },
+        ...(image ? [
+          { property: "og:image", content: image },
+          { name: "twitter:image", content: image },
         ] : []),
-        { property: "og:url", content: path },
+        ogUrl(path),
         { property: "product:price:amount", content: String(loaderData.base_price) },
         { property: "product:price:currency", content: "INR" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [{ rel: "canonical", href: path }],
+      links: [canonicalLink(path)],
       scripts: [
         {
           type: "application/ld+json",
@@ -172,6 +175,8 @@ export const Route = createFileRoute("/products/$slug")({
             description: desc,
             brand: { "@type": "Brand", name: "True Furniture's" },
             category: "Sofa",
+            url: pageUrl(path),
+            ...(image ? { image } : {}),
             offers: {
               "@type": "Offer",
               priceCurrency: "INR",

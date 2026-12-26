@@ -1,4 +1,5 @@
 import { useFeatures } from "@/lib/brand";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SectionDisabled } from "@/components/section-disabled";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -22,7 +23,9 @@ export const Route = createFileRoute("/hire-carpenter")({
       { property: "og:description", content: "Skilled carpenters at your doorstep in Indore & Ujjain for repairs, custom builds and fittings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ogUrl("/hire-carpenter"),
     ],
+    links: [canonicalLink("/hire-carpenter")],
   }),
   component: HireCarpenter,
 });

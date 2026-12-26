@@ -1,4 +1,5 @@
 import { useFeatures } from "@/lib/brand";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SectionDisabled } from "@/components/section-disabled";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, queryOptions } from "@tanstack/react-query";
@@ -23,9 +24,9 @@ export const Route = createFileRoute("/blog")({
       { name: "description", content: "Interior style, material guides, and craft stories from the True Furniture's atelier in Indore & Ujjain." },
       { property: "og:title", content: "Journal — True Furniture's" },
       { property: "og:description", content: "Style, material, and craft — from our atelier." },
-      { property: "og:url", content: "/blog" },
+      ogUrl("/blog"),
     ],
-    links: [{ rel: "canonical", href: "/blog" }],
+    links: [canonicalLink("/blog")],
   }),
   component: Blog,
 });

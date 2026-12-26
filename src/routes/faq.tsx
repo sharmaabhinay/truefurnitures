@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { customerFaqs } from "@/lib/customer-faqs";
@@ -24,9 +25,9 @@ export const Route = createFileRoute("/faq")({
       { property: "og:description", content: "Everything you need to know before ordering a bespoke sofa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "/faq" },
+      ogUrl("/faq"),
     ],
-    links: [{ rel: "canonical", href: "/faq" }],
+    links: [canonicalLink("/faq")],
     scripts: [{
       type: "application/ld+json",
       children: JSON.stringify({
