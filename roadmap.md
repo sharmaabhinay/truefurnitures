@@ -1,3 +1,8 @@
+# Search follow-ups — December 2026
+- [x] Fix confirmed search-discovery addresses, page metadata, search labels and Collections headings.
+- [ ] Write the leather sofa guide using confirmed leather grades, current pricing and care instructions; real-leather availability confirmed, remaining facts requested.
+- [ ] Complete showroom business details with owner-confirmed opening hours; answer pending.
+
 # Admin follow-ups — December 2026
 - [x] Order page stage changes use the same rules, history and audit as the Production board; signed-in check: back without a note refused, forward one step saved, skipped stages greyed out, noted correction shown in Activity history.
 - [x] One-click WhatsApp updates (workshop, dispatch, balance reminder) on order pages, offered only at matching stages.
