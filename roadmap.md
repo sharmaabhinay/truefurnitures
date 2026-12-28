@@ -1,3 +1,9 @@
+# Storefront broken-element check — December 2026
+- [x] Verify mobile search Enter, no-match feedback and menu Escape dismissal — passed at 360px and 1280px in the running preview.
+- [x] Verify fabric labels are visible without hovering and placeholder GST is removed — passed on phone and desktop; no page errors or horizontal overflow.
+- [ ] Replace generic Instagram link with the owner's real profile — answer pending.
+- [ ] Add the owner's verified GST number — answer pending.
+
 # Search follow-ups — December 2026
 - [x] Fix confirmed search-discovery addresses, page metadata, search labels and Collections headings.
 - [ ] Write the leather sofa guide using confirmed leather grades, current pricing and care instructions; real-leather availability confirmed, remaining facts requested.

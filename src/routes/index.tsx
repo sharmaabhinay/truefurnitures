@@ -138,11 +138,11 @@ function Home() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {fabrics.map((f) => (
-            <div key={f.name} className="relative aspect-square group overflow-hidden">
+            <div key={f.name} className="group">
+              <div className="relative aspect-square overflow-hidden">
               <EditableImage imageKey={`material:${f.name.toLowerCase()}`} src={f.image} alt={`${f.name} fabric swatch`} loading="lazy" width={800} height={800} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-              <div className="absolute inset-0 bg-[color:var(--brand-dark)]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <span className="text-white text-xs font-bold tracking-widest uppercase">{f.name}</span>
               </div>
+              <p className="mt-3 text-xs font-bold tracking-widest uppercase text-[color:var(--brand-dark)]">{f.name}</p>
             </div>
           ))}
         </div>

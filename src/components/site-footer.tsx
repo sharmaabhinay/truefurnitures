@@ -47,7 +47,6 @@ export function SiteFooter() {
       </div>
       <div className="max-w-6xl mx-auto mt-14 pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-white/30">
         <span>© {new Date().getFullYear()} {brand.brand_name} · Hand-tailored in {brand.cities}</span>
-        <span>GST · 23ABCDE1234F1Z5</span>
       </div>
     </footer>
   );

@@ -138,6 +138,7 @@ export function SiteHeader() {
     if (suggestions[0]) {
       navigate({ to: suggestions[0].to as string });
       setSearchOpen(false);
+      setOpen(false);
       setQ("");
     }
   };
@@ -330,7 +331,7 @@ export function SiteHeader() {
         </div>
       </nav>
       {open && (
-        <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Site menu">
+        <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Site menu" onKeyDown={(e) => { if (e.key === "Escape") { setOpen(false); setSearchOpen(false); } }}>
           <div className="absolute inset-0 bg-[color:var(--brand-dark)]/50 backdrop-blur-sm animate-fade-in" onClick={() => setOpen(false)} />
           <div className="absolute right-0 top-0 h-full w-full sm:w-[88%] sm:max-w-sm bg-[color:var(--brand-cream)] flex flex-col shadow-2xl animate-slide-in">
             <div className="flex items-center justify-between px-6 pt-6 pb-4">
@@ -388,6 +389,7 @@ export function SiteHeader() {
                   type="text"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } }}
                   aria-label="Search sofas and fabrics"
                 placeholder="Search sofas, fabrics…"
                   className="w-full px-3 py-3 text-sm bg-transparent focus:outline-none placeholder:text-[color:var(--brand-dark)]/40"
@@ -407,6 +409,9 @@ export function SiteHeader() {
                     </li>
                   ))}
                 </ul>
+              )}
+              {q.trim() !== "" && suggestions.length === 0 && (
+                <p role="status" className="mb-4 text-sm text-[color:var(--brand-dark)]/60">No matches. Try &ldquo;velvet&rdquo;, &ldquo;leather&rdquo;, or &ldquo;sectional&rdquo;.</p>
               )}
 
               {drawerGroups.map((g) => {
