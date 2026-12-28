@@ -526,6 +526,26 @@ button:disabled { cursor: not-allowed; }
 @media (max-width: 359px) { .tf-dashboard-metric { padding: 10px; } .tf-dashboard-metric-icon { flex-basis: 22px; height: 22px; } .tf-dashboard-value { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .tf-dashboard-metric, .tf-dashboard-order { transition: none; } .tf-dashboard-metric:hover { transform: none; } }
 
+/* Storefront search: the field owns the focus treatment, not the inner input. */
+.tf-store-search { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 12px; border: 1px solid color-mix(in oklab, var(--brand-dark) 16%, transparent); border-radius: 12px; background: var(--card); color: var(--brand-dark); transition: border-color .2s, box-shadow .2s; }
+.tf-store-search:focus-within { border-color: var(--brand-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-accent) 14%, transparent); }
+.tf-store-search-icon { flex-shrink: 0; color: color-mix(in oklab, var(--brand-dark) 50%, transparent); }
+.tf-store-search:focus-within .tf-store-search-icon { color: var(--brand-accent); }
+.tf-store-search-entry { position: relative; flex: 1; min-width: 0; }
+.tf-store-search-input { display: block; width: 100%; min-width: 0; height: 48px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--brand-dark); font-size: 16px; }
+.tf-store-search-input:focus, .tf-store-search-input:focus-visible { outline: none; box-shadow: none; }
+.tf-store-search-hint { position: absolute; inset: 0; display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; pointer-events: none; color: color-mix(in oklab, var(--brand-dark) 55%, transparent); font-size: 13px; }
+.tf-store-search-hint > span { overflow: hidden; text-overflow: ellipsis; color: color-mix(in oklab, var(--brand-dark) 75%, transparent); }
+.tf-store-search-keyword { animation: tf-search-hint-in .4s ease-out both; }
+.tf-store-search-motion { display: grid; place-items: center; width: 28px; height: 32px; flex-shrink: 0; border-radius: 6px; color: color-mix(in oklab, var(--brand-dark) 50%, transparent); }
+.tf-store-search-motion:hover { background: var(--brand-muted); color: var(--brand-dark); }
+.tf-store-search-compact { width: 248px; gap: 8px; }
+.tf-store-search-compact .tf-store-search-input { height: 40px; font-size: 13px; }
+.tf-store-search-compact .tf-store-search-hint { font-size: 12px; }
+@keyframes tf-search-hint-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .tf-store-search, .tf-store-search-keyword { animation: none; transition: none; } }
+@media (forced-colors: active) { .tf-store-search:focus-within { outline: 2px solid Highlight; } }
+
 /* Same-origin visual Page Editor preview. */
 html[data-tf-visual-editor="true"] body { cursor: default; }
 html[data-tf-visual-editor="true"] [data-page-section],

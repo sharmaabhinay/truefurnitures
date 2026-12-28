@@ -1,12 +1,12 @@
 import { useBrand, DEFAULT_FEATURES } from "@/lib/brand";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth/auth-context";
 import { COL, fsList, sortRows, where } from "@/lib/db/firestore";
 import { useCart } from "@/lib/cart";
 import { useCustomerUnread, useAdminUnread } from "@/lib/messages";
-import { FiSearch, FiShoppingBag, FiMenu, FiX, FiChevronDown, FiMessageSquare, FiUser, FiPackage, FiHeart, FiMapPin, FiLogOut, FiTruck, FiChevronRight } from "react-icons/fi";
+import { FiSearch, FiShoppingBag, FiMenu, FiX, FiChevronDown, FiMessageSquare, FiUser, FiPackage, FiHeart, FiMapPin, FiLogOut, FiTruck, FiChevronRight, FiPause, FiPlay } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { isProductLive } from "@/lib/availability";
 import { useSiteNavigation } from "@/lib/use-site-navigation";
@@ -52,6 +52,44 @@ const STATIC_SUGGESTIONS = [
   { label: "Visit Ujjain Studio", to: "/showrooms" },
   { label: "WhatsApp / Contact", to: "/contact" },
 ] as const;
+
+const SEARCH_HINTS = ["velvet sofas", "leather sofas", "L-sectional sofas", "bouclé fabric", "design in 3D"];
+
+function SearchField({ value, onChange, onFocus, onKeyDown, compact = false }: {
+  value: string;
+  onChange: NonNullable<ComponentProps<"input">["onChange"]>;
+  onFocus?: ComponentProps<"input">["onFocus"];
+  onKeyDown: NonNullable<ComponentProps<"input">["onKeyDown"]>;
+  compact?: boolean;
+}) {
+  const [hint, setHint] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPlaying(!motion.matches);
+    const update = () => setPlaying(!motion.matches);
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (!playing || value) return;
+    const timer = window.setInterval(() => setHint((i) => (i + 1) % SEARCH_HINTS.length), 3500);
+    return () => window.clearInterval(timer);
+  }, [playing, value]);
+
+  return (
+    <div className={`tf-store-search ${compact ? "tf-store-search-compact" : "mb-4"}`}>
+      <FiSearch size={16} className="tf-store-search-icon" aria-hidden="true" />
+      <div className="tf-store-search-entry">
+        <input type="text" value={value} onChange={onChange} onFocus={onFocus} onKeyDown={onKeyDown}
+          aria-label="Search sofas and fabrics" placeholder=" " autoComplete="off" className="tf-store-search-input" />
+        {!value && <span className="tf-store-search-hint" aria-hidden="true">Try <span key={hint} className={playing ? "tf-store-search-keyword" : ""}>{SEARCH_HINTS[hint]}</span></span>}
+      </div>
+      {!value && <button type="button" className="tf-store-search-motion" aria-label={playing ? "Pause search suggestions" : "Play search suggestions"}
+        onClick={() => setPlaying((p) => !p)}>{playing ? <FiPause size={13} /> : <FiPlay size={13} />}</button>}
+    </div>
+  );
+}
 
 export function SiteHeader() {
   const brand = useBrand();
@@ -161,19 +199,12 @@ export function SiteHeader() {
         </div>
         <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <div ref={searchRef} className="relative hidden min-[1440px]:block">
-            <div className="flex items-center border border-[color:var(--brand-dark)]/15 bg-white/70 focus-within:border-[color:var(--brand-dark)] transition-colors">
-              <FiSearch className="ml-2.5 text-[color:var(--brand-dark)]/50 shrink-0" size={14} />
-              <input
-                type="text"
+              <SearchField compact
                 value={q}
                 onChange={(e) => { setQ(e.target.value); setSearchOpen(true); }}
                 onFocus={() => setSearchOpen(true)}
                 onKeyDown={(e) => { if (e.key === "Enter") runSearch(); if (e.key === "Escape") setSearchOpen(false); }}
-                aria-label="Search sofas and fabrics"
-                placeholder="Search sofas, fabrics…"
-                className="w-40 lg:w-56 px-2 py-2 text-xs bg-transparent focus:outline-none placeholder:text-[color:var(--brand-dark)]/40"
               />
-            </div>
             {searchOpen && (q || true) && (
               <div className="absolute top-full right-0 mt-2 w-72 sm:w-80 bg-white border border-[color:var(--brand-dark)]/10 shadow-xl z-50 animate-fade-up">
                 {q.trim() === "" ? (
@@ -383,18 +414,11 @@ export function SiteHeader() {
                 </Link>
               )}
 
-              <div className="flex items-center border border-[color:var(--brand-dark)]/15 bg-white rounded-lg mb-4 focus-within:border-[color:var(--brand-accent)] transition-colors">
-                <FiSearch className="ml-3 text-[color:var(--brand-dark)]/50 shrink-0" size={14} />
-                <input
-                  type="text"
+                <SearchField
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } }}
-                  aria-label="Search sofas and fabrics"
-                placeholder="Search sofas, fabrics…"
-                  className="w-full px-3 py-3 text-sm bg-transparent focus:outline-none placeholder:text-[color:var(--brand-dark)]/40"
                 />
-              </div>
               {q.trim() !== "" && suggestions.length > 0 && (
                 <ul className="mb-4 rounded-lg overflow-hidden border border-[color:var(--brand-dark)]/10 divide-y divide-[color:var(--brand-dark)]/5 bg-white">
                   {suggestions.map((s, i) => (
