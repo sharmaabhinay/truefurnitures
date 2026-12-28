@@ -537,8 +537,6 @@ button:disabled { cursor: not-allowed; }
 .tf-store-search-hint { position: absolute; inset: 0; display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; pointer-events: none; color: color-mix(in oklab, var(--brand-dark) 55%, transparent); font-size: 13px; }
 .tf-store-search-hint > span { overflow: hidden; text-overflow: ellipsis; color: color-mix(in oklab, var(--brand-dark) 75%, transparent); }
 .tf-store-search-keyword { animation: tf-search-hint-in .4s ease-out both; }
-.tf-store-search-motion { display: grid; place-items: center; width: 28px; height: 32px; flex-shrink: 0; border-radius: 6px; color: color-mix(in oklab, var(--brand-dark) 50%, transparent); }
-.tf-store-search-motion:hover { background: var(--brand-muted); color: var(--brand-dark); }
 .tf-store-search-compact { width: 248px; gap: 8px; }
 .tf-store-search-compact .tf-store-search-input { height: 40px; font-size: 13px; }
 .tf-store-search-compact .tf-store-search-hint { font-size: 12px; }

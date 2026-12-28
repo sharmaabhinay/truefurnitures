@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { COL, fsList, sortRows, where } from "@/lib/db/firestore";
 import { useCart } from "@/lib/cart";
 import { useCustomerUnread, useAdminUnread } from "@/lib/messages";
-import { FiSearch, FiShoppingBag, FiMenu, FiX, FiChevronDown, FiMessageSquare, FiUser, FiPackage, FiHeart, FiMapPin, FiLogOut, FiTruck, FiChevronRight, FiPause, FiPlay } from "react-icons/fi";
+import { FiSearch, FiShoppingBag, FiMenu, FiX, FiChevronDown, FiMessageSquare, FiUser, FiPackage, FiHeart, FiMapPin, FiLogOut, FiTruck, FiChevronRight } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { isProductLive } from "@/lib/availability";
 import { useSiteNavigation } from "@/lib/use-site-navigation";
@@ -85,8 +85,6 @@ function SearchField({ value, onChange, onFocus, onKeyDown, compact = false }: {
           aria-label="Search sofas and fabrics" placeholder=" " autoComplete="off" className="tf-store-search-input" />
         {!value && <span className="tf-store-search-hint" aria-hidden="true">Try <span key={hint} className={playing ? "tf-store-search-keyword" : ""}>{SEARCH_HINTS[hint]}</span></span>}
       </div>
-      {!value && <button type="button" className="tf-store-search-motion" aria-label={playing ? "Pause search suggestions" : "Play search suggestions"}
-        onClick={() => setPlaying((p) => !p)}>{playing ? <FiPause size={13} /> : <FiPlay size={13} />}</button>}
     </div>
   );
 }
