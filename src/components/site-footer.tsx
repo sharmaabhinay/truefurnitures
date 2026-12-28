@@ -38,7 +38,7 @@ export function SiteFooter() {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[color:var(--brand-accent)] mb-5">Connect</p>
           <ul className="space-y-3 text-sm text-white/60 font-light">
-            <li><a href="https://instagram.com" className="hover:text-white transition-colors">Instagram</a></li>
+            <li><a href="https://www.instagram.com/truefurnitures" className="hover:text-white transition-colors">Instagram</a></li>
             <li><a href={`https://wa.me/${brand.whatsapp}`} className="hover:text-white transition-colors">WhatsApp · {brand.phone}</a></li>
             <li><Link to="/contact" className="hover:text-white transition-colors">Contact</Link></li>
             <li><a href={`mailto:${brand.email}`} className="hover:text-white transition-colors">{brand.email}</a></li>
