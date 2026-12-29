@@ -565,12 +565,24 @@ button:disabled { cursor: not-allowed; }
 .tf-craft-details p { font-size: 14px; line-height: 1.8; color: var(--muted-foreground); padding: 0 0 24px 28px; max-width: 46ch; }
 .tf-atelier-button { display: inline-flex; justify-content: center; align-items: center; min-height: 50px; padding: 16px 24px; background: var(--primary); color: var(--primary-foreground); font-size: 11px; font-weight: 600; letter-spacing: .06em; transition: opacity .2s; text-align: center; }
 .tf-atelier-button:hover { opacity: .85; }
+.tf-assurance-band { margin-top: 80px; padding-top: 40px; border-top: 1px solid var(--border); }
+.tf-assurance-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 36px; }
+.tf-assurance-item { min-width: 0; }
+.tf-assurance-icon { width: 22px; height: 22px; color: var(--brand-accent); }
+.tf-assurance-title { font-family: var(--font-display); font-size: 21px; margin: 18px 0 8px; }
+.tf-assurance-copy { font-size: 14px; line-height: 1.8; color: var(--muted-foreground); max-width: 34ch; }
+.tf-assurance-band .tf-atelier-link { margin-top: 44px; }
+.tf-product-assurances { display: flex; flex-wrap: wrap; gap: 10px 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+.tf-product-assurance { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+.tf-product-assurance svg { width: 15px; height: 15px; color: var(--brand-accent); flex-shrink: 0; }
 @media (min-width: 768px) { .tf-lookbook-piece:not(:first-child) { margin-inline: 24px; } .tf-showroom-invitation { padding-block: 120px; } }
 @media (max-width: 639px) {
   .tf-lookbook-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .tf-lookbook-piece:first-child .tf-lookbook-image { aspect-ratio: 4 / 3; }
   .tf-material-heading, .tf-sample-invitation { flex-direction: column; align-items: flex-start; gap: 24px; }
   .tf-craft-notes { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 56px; }
+  .tf-assurance-band { margin-top: 56px; }
+  .tf-assurance-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .tf-premium-home img, .tf-premium-home a, .tf-piece-discover { animation: none !important; transition: none !important; } .tf-premium-home img { transform: none !important; } }
 

@@ -3,6 +3,11 @@
 - [x] Verify material enquiry and appointment navigation, craft disclosures and phone/desktop layout with reduced motion; 176 tests pass and preview build OK.
 - [ ] Add warranty hallmarks, sample delivery and home consultations only after owner confirmation.
 
+# Premium service assurances — December 2026
+- [x] Record owner-confirmed services: 10-year warranty, free fabric and leather sample delivery, free in-home design and measuring consultations.
+- [ ] Show the warranty, sample delivery and home-visit services on the home and product pages; verify on phone and desktop.
+- [ ] Align the product page and admin default warranty text with the confirmed 10-year warranty.
+
 # Storefront broken-element check — December 2026
 - [x] Verify mobile search Enter, no-match feedback and menu Escape dismissal — passed at 360px and 1280px in the running preview.
 - [x] Verify fabric labels are visible without hovering and placeholder GST is removed — passed on phone and desktop; no page errors or horizontal overflow.

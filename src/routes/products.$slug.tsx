@@ -31,6 +31,7 @@ import { ProductGallery } from "@/components/product-gallery";
 import { ProductVideo } from "@/components/product-video";
 import { CustomerFaqs } from "@/components/customer-faqs";
 import { EditableCopy, EditableSectionLink, PageSections } from "@/components/page-sections";
+import { ShieldCheck, SwatchBook, House } from "lucide-react";
 import { AiTool } from "@/components/ai-tool";
 
 
@@ -504,10 +505,15 @@ function ProductPage() {
             ))}
             <div className="grid grid-cols-3 gap-3">
               <span className="text-[10px] font-black uppercase tracking-widest text-[color:var(--brand-dark)]/50">Warranty</span>
-              <span className="col-span-2">{options.warranty ?? "5-year frame warranty · 1-year upholstery"}</span>
+              <span className="col-span-2">{options.warranty ?? "10-year warranty"}</span>
             </div>
           </div>
-        </div>
+          <div className="tf-product-assurances">
+            <p className="tf-product-assurance"><ShieldCheck aria-hidden="true" /> 10-year warranty</p>
+            <p className="tf-product-assurance"><SwatchBook aria-hidden="true" /> Free fabric &amp; leather sample delivery</p>
+            <p className="tf-product-assurance"><House aria-hidden="true" /> Free in-home measurement visit</p>
+          </div>
+         </div>
       </section>
         </>),
         features: (<>

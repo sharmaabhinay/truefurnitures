@@ -19,6 +19,7 @@ import fabricLeather from "@/assets/fabric-leather.jpg";
 import showroomIndore from "@/assets/showroom-indore.jpg";
 import showroomUjjain from "@/assets/showroom-ujjain.jpg";
 import simulatorPreview from "@/assets/simulator-preview.jpg";
+import { ShieldCheck, SwatchBook, House } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -162,6 +163,27 @@ function Home() {
             <details><summary><span>02</span> Comfort &amp; upholstery</summary><p>Compare the seat feel and upholstery options. Confirm the filling, material and care requirements for your chosen configuration.</p></details>
             <details><summary><span>03</span> Proportion &amp; finishing</summary><p>Review dimensions, colour, legs and available finishing details. Check your room measurements and delivery access before confirming.</p></details>
           </div>
+        </div>
+        <div className="tf-assurance-band">
+          <p className="tf-atelier-eyebrow mb-8">Included with every order</p>
+          <div className="tf-assurance-grid">
+            <div className="tf-assurance-item">
+              <ShieldCheck aria-hidden="true" className="tf-assurance-icon" />
+              <h3 className="tf-assurance-title">10-Year Warranty</h3>
+              <p className="tf-assurance-copy">Every sofa we make carries a 10-year warranty. Ask our team what it covers before you confirm your order.</p>
+            </div>
+            <div className="tf-assurance-item">
+              <SwatchBook aria-hidden="true" className="tf-assurance-icon" />
+              <h3 className="tf-assurance-title">Complimentary Sample Box</h3>
+              <p className="tf-assurance-copy">Fabric and leather samples delivered to your home at no cost, so you can judge colour and texture in your own light.</p>
+            </div>
+            <div className="tf-assurance-item">
+              <House aria-hidden="true" className="tf-assurance-icon" />
+              <h3 className="tf-assurance-title">In-Home Consultation</h3>
+              <p className="tf-assurance-copy">Our team can visit to measure your space and talk through the piece, free of charge.</p>
+            </div>
+          </div>
+          <Link to="/contact" className="tf-atelier-link">Request a sample box or a home visit <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
         </>),

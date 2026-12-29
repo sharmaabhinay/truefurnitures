@@ -1778,7 +1778,7 @@ function ProductModal({
   const [sku, setSku] = useState(options.sku ?? "");
   const [collection, setCollection] = useState(options.collection ?? "");
   const [badge, setBadge] = useState(options.badge ?? "");
-  const [warranty, setWarranty] = useState(options.warranty ?? "5-year frame warranty · 1-year upholstery");
+  const [warranty, setWarranty] = useState(options.warranty ?? "10-year warranty");
   const [images, setImages] = useState<string[]>(() => {
     const merged = [product.hero_image, ...(product.gallery ?? [])].filter((v): v is string => Boolean(v));
     return Array.from(new Set(merged));
