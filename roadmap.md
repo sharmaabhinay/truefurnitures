@@ -1,3 +1,8 @@
+# Premium storefront refresh
+- [x] Refine the collection lookbook, material presentation, craftsmanship story and showroom invitation; retained existing photographs, prices and CMS arrangements.
+- [x] Verify material enquiry and appointment navigation, craft disclosures and phone/desktop layout with reduced motion; 176 tests pass and preview build OK.
+- [ ] Add warranty hallmarks, sample delivery and home consultations only after owner confirmation.
+
 # Storefront broken-element check — December 2026
 - [x] Verify mobile search Enter, no-match feedback and menu Escape dismissal — passed at 360px and 1280px in the running preview.
 - [x] Verify fabric labels are visible without hovering and placeholder GST is removed — passed on phone and desktop; no page errors or horizontal overflow.

@@ -52,7 +52,7 @@ const fabrics = [
 function Home() {
   const features = useFeatures();
   return (
-    <div className="bg-[color:var(--brand-cream)] text-[color:var(--brand-dark)]">
+    <div className="tf-premium-home bg-background text-foreground">
       <SiteHeader />
 
       <PageSections page="home" sections={{
@@ -60,31 +60,33 @@ function Home() {
 <HeroCarousel />
         </>),
         featured: (<>
-<section className="py-16 sm:py-24 px-6 md:px-10 max-w-7xl mx-auto">
+<section className="tf-lookbook py-16 sm:py-24 px-6 md:px-10 max-w-7xl mx-auto">
         <div className="flex flex-wrap justify-between items-end gap-6 mb-10 sm:mb-16">
           <div>
-            <span className="tf-chip mb-3"><EditableCopy field="eyebrow" fallback="Signature Silhouettes" /></span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display mt-3"><EditableCopy field="title" fallback="Priced honestly, built once." /></h2>
-            <p className="text-[color:var(--brand-dark)]/50 mt-2"><EditableCopy field="body" fallback="Available for full material customization." /></p>
+            <span className="tf-atelier-eyebrow"><EditableCopy field="eyebrow" fallback="The Signature Edit" /></span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display mt-3"><EditableCopy field="title" fallback="Considered shapes. Personal spaces." /></h2>
+            <p className="text-muted-foreground mt-4 max-w-md leading-relaxed"><EditableCopy field="body" fallback="A collection to make your own, with materials and details chosen around the way you live." /></p>
           </div>
           <EditableSectionLink href="/collections" className="text-xs font-bold uppercase tracking-widest border-b border-[color:var(--brand-dark)] pb-1">
             Explore All
           </EditableSectionLink>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10 md:gap-12">
+        <div className="tf-lookbook-grid">
           {featured.map((s, i) => (
-            <Link key={s.slug} to="/products/$slug" params={{ slug: s.slug }} className={`group cursor-pointer block hover-lift animate-fade-up`} style={{ animationDelay: `${(i + 1) * 100}ms` }}>
-              <div className="aspect-[4/5] bg-[color:var(--brand-muted)] mb-6 overflow-hidden">
+            <Link key={s.slug} to="/products/$slug" params={{ slug: s.slug }} className="tf-lookbook-piece group">
+              <div className="tf-lookbook-image bg-muted mb-6 overflow-hidden">
                 <EditableImage imageKey={`featured:${s.slug}`} src={s.image} alt={s.name} loading="lazy" width={1000} height={1200} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700" />
               </div>
-              <div className="flex justify-between items-start">
-                <div>
+              <p className="tf-atelier-eyebrow mb-3">No. {String(i + 1).padStart(2, "0")} <span aria-hidden="true">—</span> Signature collection</p>
+              <div className="tf-lookbook-caption">
+                <div className="min-w-0">
                   <h3 className="text-xl font-display">{s.name}</h3>
-                  <p className="text-[10px] uppercase tracking-widest text-[color:var(--brand-dark)]/40 mt-1">{s.tagline}</p>
+                  <p className="text-xs text-muted-foreground mt-2">{s.tagline}</p>
                 </div>
                 <span className="text-sm font-medium whitespace-nowrap">{formatINR(s.price)}</span>
               </div>
+              <span className="tf-piece-discover">Discover the piece <span aria-hidden="true">↗</span></span>
             </Link>
           ))}
         </div>
@@ -98,7 +100,7 @@ function Home() {
         </>),
         design: (<>
 {features.design3d && (
-      <section className="bg-[color:var(--brand-dark)] py-16 sm:py-24 text-white overflow-hidden">
+      <section className="tf-digital-atelier py-16 sm:py-24 bg-primary text-primary-foreground overflow-hidden">
         <div className="max-w-6xl mx-auto px-6 md:px-10 grid md:grid-cols-2 gap-12 md:gap-16 items-center">
           <div className="relative">
             <div className="absolute -left-6 -top-14 text-[8rem] md:text-[10rem] font-display text-white/5 pointer-events-none select-none leading-none">3D</div>
@@ -131,10 +133,13 @@ function Home() {
       )}
         </>),
         materials: (<>
-<section className="py-16 sm:py-24 px-6 md:px-10 max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display mb-4"><EditableCopy field="title" fallback="Tactile Excellence" /></h2>
-          <p className="text-[color:var(--brand-dark)]/60 uppercase text-[10px] tracking-[0.3em]"><EditableCopy field="body" fallback="Sourced globally, crafted locally" /></p>
+<section className="tf-material-library py-16 sm:py-24 px-6 md:px-10 max-w-7xl mx-auto">
+        <div className="tf-material-heading mb-12 sm:mb-16">
+          <div>
+            <p className="tf-atelier-eyebrow mb-4"><EditableCopy field="eyebrow" fallback="The Material Library" /></p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display"><EditableCopy field="title" fallback={<>A finish you can feel.</>} /></h2>
+          </div>
+          <p className="text-muted-foreground leading-relaxed max-w-sm"><EditableCopy field="body" fallback="Texture, tone and touch. Explore the materials, then speak with us about the options for your chosen sofa." /></p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {fabrics.map((f) => (
@@ -142,22 +147,35 @@ function Home() {
               <div className="relative aspect-square overflow-hidden">
               <EditableImage imageKey={`material:${f.name.toLowerCase()}`} src={f.image} alt={`${f.name} fabric swatch`} loading="lazy" width={800} height={800} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               </div>
-              <p className="mt-3 text-xs font-bold tracking-widest uppercase text-[color:var(--brand-dark)]">{f.name}</p>
+              <p className="mt-4 pb-4 border-b border-border text-xs font-semibold tracking-widest uppercase text-foreground">{f.name}</p>
             </div>
           ))}
+        </div>
+        <div className="tf-sample-invitation">
+          <div><p className="font-display text-2xl mb-2">Start with the details.</p><p className="text-sm text-muted-foreground leading-relaxed">Ask our team about colours, textures and sample availability before deciding.</p></div>
+          <Link to="/contact" className="tf-atelier-link">Enquire about materials <span aria-hidden="true">↗</span></Link>
+        </div>
+        <div className="tf-craft-notes">
+          <div><p className="tf-atelier-eyebrow mb-4">Inside the design</p><h3 className="font-display text-3xl mb-4">More than a silhouette.</h3><p className="text-muted-foreground text-sm leading-relaxed">The right sofa brings structure, comfort and finish together. Discuss the specifications of your chosen piece with our team.</p></div>
+          <div className="tf-craft-details">
+            <details open><summary><span>01</span> Structure &amp; frame</summary><p>Explore the construction and frame material specified for your selected model. Ask about its support and the warranty that applies.</p></details>
+            <details><summary><span>02</span> Comfort &amp; upholstery</summary><p>Compare the seat feel and upholstery options. Confirm the filling, material and care requirements for your chosen configuration.</p></details>
+            <details><summary><span>03</span> Proportion &amp; finishing</summary><p>Review dimensions, colour, legs and available finishing details. Check your room measurements and delivery access before confirming.</p></details>
+          </div>
         </div>
       </section>
         </>),
         showrooms: (<>
-<section className="py-16 sm:py-24 bg-[color:var(--brand-muted)]/30 border-t border-[color:var(--brand-dark)]/5">
+<section className="tf-showroom-invitation py-16 sm:py-24 bg-muted/30 border-t border-border">
         <div className="max-w-6xl mx-auto px-6 md:px-10">
           <div className="grid md:grid-cols-2 gap-12 md:gap-16">
             <div className="space-y-8">
+              <p className="tf-atelier-eyebrow"><EditableCopy field="eyebrow" fallback="Your next chapter, in person" /></p>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-display">
-                <EditableCopy field="title" fallback={<>Visit the <br /><span className="italic">Showrooms</span></>} />
+                <EditableCopy field="title" fallback={<>Take a seat.<br /><span className="italic">Find your favourite.</span></>} />
               </h2>
               <p className="text-[color:var(--brand-dark)]/60 font-light">
-                <EditableCopy field="body" fallback="Experience the comfort in person. Our design consultants are available for private walkthroughs." />
+                <EditableCopy field="body" fallback="See the proportions, feel the textures and talk through your ideas. Request a showroom appointment in Indore or Ujjain." />
               </p>
               <div className="space-y-10">
                 <div>
@@ -175,8 +193,8 @@ function Home() {
                   <p className="text-sm text-[color:var(--brand-dark)]/50 mt-1">By Appointment Only</p>
                 </div>
               </div>
-              <EditableSectionLink href="/showrooms" className="inline-block text-xs font-bold uppercase tracking-widest border-b border-[color:var(--brand-dark)] pb-1">
-                Book a Visit
+              <EditableSectionLink href={features.bookVisit ? "/book-visit" : "/showrooms"} className="tf-atelier-button">
+                {features.bookVisit ? "Request a showroom appointment" : "Explore our showrooms"}
               </EditableSectionLink>
             </div>
             <div className="grid grid-cols-2 gap-4">

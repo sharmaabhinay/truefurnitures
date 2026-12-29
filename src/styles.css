@@ -544,6 +544,36 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .tf-store-search, .tf-store-search-keyword { animation: none; transition: none; } }
 @media (forced-colors: active) { .tf-store-search:focus-within { outline: 2px solid Highlight; } }
 
+/* Quiet, editorial storefront presentation; existing CMS arrangements stay intact. */
+.tf-atelier-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted-foreground); line-height: 1.8; }
+.tf-premium-home h2 { line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+.tf-lookbook-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 36px; }
+.tf-lookbook-piece { display: block; min-width: 0; }
+.tf-lookbook-piece:first-child { grid-column: 1 / -1; }
+.tf-lookbook-image { aspect-ratio: 4 / 5; }
+.tf-lookbook-piece:first-child .tf-lookbook-image { aspect-ratio: 16 / 9; }
+.tf-lookbook-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+.tf-piece-discover { display: inline-flex; gap: 22px; align-items: center; margin-top: 20px; font-size: 11px; border-bottom: 1px solid var(--border); padding-bottom: 8px; transition: border-color .25s; }
+.tf-lookbook-piece:hover .tf-piece-discover, .tf-lookbook-piece:focus-visible .tf-piece-discover { border-color: var(--brand-accent); }
+.tf-material-heading { display: flex; justify-content: space-between; align-items: end; gap: 32px; }
+.tf-sample-invitation { margin-top: 40px; padding: 28px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.tf-atelier-link { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 44px; border-bottom: 1px solid var(--brand-accent); font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.tf-craft-notes { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 70px; margin-top: 80px; }
+.tf-craft-details details { border-bottom: 1px solid var(--border); }
+.tf-craft-details summary { cursor: pointer; padding: 22px 0; font-family: var(--font-display); font-size: 21px; }
+.tf-craft-details summary span { font-family: var(--font-sans); font-size: 10px; color: var(--muted-foreground); margin-right: 14px; }
+.tf-craft-details p { font-size: 14px; line-height: 1.8; color: var(--muted-foreground); padding: 0 0 24px 28px; max-width: 46ch; }
+.tf-atelier-button { display: inline-flex; justify-content: center; align-items: center; min-height: 50px; padding: 16px 24px; background: var(--primary); color: var(--primary-foreground); font-size: 11px; font-weight: 600; letter-spacing: .06em; transition: opacity .2s; text-align: center; }
+.tf-atelier-button:hover { opacity: .85; }
+@media (min-width: 768px) { .tf-lookbook-piece:not(:first-child) { margin-inline: 24px; } .tf-showroom-invitation { padding-block: 120px; } }
+@media (max-width: 639px) {
+  .tf-lookbook-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .tf-lookbook-piece:first-child .tf-lookbook-image { aspect-ratio: 4 / 3; }
+  .tf-material-heading, .tf-sample-invitation { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .tf-craft-notes { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .tf-premium-home img, .tf-premium-home a, .tf-piece-discover { animation: none !important; transition: none !important; } .tf-premium-home img { transform: none !important; } }
+
 /* Same-origin visual Page Editor preview. */
 html[data-tf-visual-editor="true"] body { cursor: default; }
 html[data-tf-visual-editor="true"] [data-page-section],

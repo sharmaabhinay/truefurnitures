@@ -38,7 +38,7 @@ export function CustomerJourney() {
     <section ref={sectionRef} aria-labelledby="customer-journey-heading" className="bg-background text-foreground border-t border-border py-16 sm:py-24">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         <div className="max-w-2xl mb-14 sm:mb-20">
-          <p className="text-xs text-muted-foreground font-semibold mb-4"><EditableCopy field="eyebrow" fallback="The True Furniture’s journey" /></p>
+          <p className="tf-atelier-eyebrow mb-4"><EditableCopy field="eyebrow" fallback="The making of your space" /></p>
           <h2 id="customer-journey-heading" className="font-display text-3xl sm:text-5xl leading-tight mb-5"><EditableCopy field="title" fallback={<>From a first visit<br />to your favourite corner.</>} /></h2>
           <p className="text-muted-foreground leading-relaxed"><EditableCopy field="body" fallback="Your sofa, thoughtfully made. Here’s the path from finding your style to welcoming it home." /></p>
         </div>
