@@ -1,12 +1,12 @@
 # Premium storefront refresh
 - [x] Refine the collection lookbook, material presentation, craftsmanship story and showroom invitation; retained existing photographs, prices and CMS arrangements.
 - [x] Verify material enquiry and appointment navigation, craft disclosures and phone/desktop layout with reduced motion; 176 tests pass and preview build OK.
-- [ ] Add warranty hallmarks, sample delivery and home consultations only after owner confirmation.
+- [x] Add owner-confirmed 10-year warranty, free sample delivery and free in-home consultation information.
 
 # Premium service assurances — December 2026
 - [x] Record owner-confirmed services: 10-year warranty, free fabric and leather sample delivery, free in-home design and measuring consultations.
-- [ ] Show the warranty, sample delivery and home-visit services on the home and product pages; verify on phone and desktop.
-- [ ] Align the product page and admin default warranty text with the confirmed 10-year warranty.
+- [x] Show warranty, sample delivery and home-visit services on home and product pages; phone/desktop checks passed, including the contact link and shared FAQ.
+- [x] Align storefront warranty wording and admin new-product default with the confirmed 10-year warranty; saved product records remain unchanged.
 
 # Storefront broken-element check — December 2026
 - [x] Verify mobile search Enter, no-match feedback and menu Escape dismissal — passed at 360px and 1280px in the running preview.

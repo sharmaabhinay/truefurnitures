@@ -505,7 +505,7 @@ function ProductPage() {
             ))}
             <div className="grid grid-cols-3 gap-3">
               <span className="text-[10px] font-black uppercase tracking-widest text-[color:var(--brand-dark)]/50">Warranty</span>
-              <span className="col-span-2">{options.warranty ?? "10-year warranty"}</span>
+              <span className="col-span-2">10-year warranty</span>
             </div>
           </div>
           <div className="tf-product-assurances">
@@ -522,7 +522,7 @@ function ProductPage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
             <h2 id="product-benefits-title" className="text-2xl sm:text-3xl md:text-4xl font-display mb-5 sm:mb-10 text-balance"><EditableCopy field="title" fallback="Why this piece is worth it." /></h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 sm:gap-5">
-              {sofa.features.map((f) => (
+              {sofa.features.filter((f) => !/warranty/i.test(f)).map((f) => (
                 <li key={f} className="flex items-start gap-3 border-b border-border py-4 last:border-b-0 sm:block sm:bg-background sm:p-6 sm:border sm:last:border-b">
                   <span aria-hidden="true" className="shrink-0 text-accent text-xl leading-6 sm:text-2xl sm:mb-3 sm:block">✦</span>
                   <p className="min-w-0 text-sm leading-6 break-words">{f}</p>

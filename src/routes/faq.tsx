@@ -10,7 +10,7 @@ const faqs = [
   { q: "Can I really customize every dimension?", a: "Yes — width, depth, height, arm style, leg style, seat firmness, and fabric are all fully customizable. Some structural changes are subject to our quality team's approval, but 95% of requests are accepted." },
   { q: "Do you deliver outside Indore and Ujjain?", a: "White-glove delivery is complimentary within Indore and Ujjain. We do ship pan-India via trusted furniture logistics partners; delivery charges are quoted per order." },
   { q: "What's the deposit for reserving an order?", a: "A 20% booking deposit confirms your order and locks in materials. The balance is due one week before delivery. You can pay online or at either showroom." },
-  { q: "Can I see and feel the fabric before ordering?", a: "Absolutely. Fabric swatch kits are available at both showrooms, or we'll courier a swatch box to your home free of charge within Central India." },
+  { q: "Can I see and feel the fabric before ordering?", a: "Yes. We deliver fabric and leather samples to your home free of charge. Contact our team to request samples for your chosen sofa." },
   { q: "What happens if I don't like it when it arrives?", a: "We'll come inspect, adjust, or in rare cases, remake at our cost. Our internal target is a 99%+ acceptance rate on delivery — bespoke shouldn't mean risky." },
   { q: "Do you offer EMI or financing?", a: "Yes — 0% EMI for 6 months is available via Razorpay on all orders above ₹50,000." },
   { q: "How do I care for my new sofa?", a: "Every piece ships with a fabric-specific care card. Bouclé and linen: vacuum monthly with an upholstery brush. Leather: condition every 6 months. Velvet: brush gently in the direction of the pile." },

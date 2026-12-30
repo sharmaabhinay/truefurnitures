@@ -165,7 +165,7 @@ function Home() {
           </div>
         </div>
         <div className="tf-assurance-band">
-          <p className="tf-atelier-eyebrow mb-8">Included with every order</p>
+          <p className="tf-atelier-eyebrow mb-8">Confidence, considered</p>
           <div className="tf-assurance-grid">
             <div className="tf-assurance-item">
               <ShieldCheck aria-hidden="true" className="tf-assurance-icon" />
@@ -174,7 +174,7 @@ function Home() {
             </div>
             <div className="tf-assurance-item">
               <SwatchBook aria-hidden="true" className="tf-assurance-icon" />
-              <h3 className="tf-assurance-title">Complimentary Sample Box</h3>
+              <h3 className="tf-assurance-title">Complimentary Samples</h3>
               <p className="tf-assurance-copy">Fabric and leather samples delivered to your home at no cost, so you can judge colour and texture in your own light.</p>
             </div>
             <div className="tf-assurance-item">
@@ -183,7 +183,7 @@ function Home() {
               <p className="tf-assurance-copy">Our team can visit to measure your space and talk through the piece, free of charge.</p>
             </div>
           </div>
-          <Link to="/contact" className="tf-atelier-link">Request a sample box or a home visit <span aria-hidden="true">↗</span></Link>
+          <Link to="/contact" className="tf-atelier-link">Request samples or a home visit <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
         </>),
