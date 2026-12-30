@@ -575,6 +575,21 @@ button:disabled { cursor: not-allowed; }
 .tf-product-assurances { display: flex; flex-wrap: wrap; gap: 10px 22px; padding-top: 18px; border-top: 1px solid var(--border); }
 .tf-product-assurance { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
 .tf-product-assurance svg { width: 15px; height: 15px; color: var(--brand-accent); flex-shrink: 0; }
+
+/* Product film loading: a quiet, gilded pause before the footage begins. */
+.tf-product-video-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 18px; overflow: hidden; padding: 24px; pointer-events: none; background: radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--brand-accent) 13%, transparent), transparent 42%), var(--brand-dark); color: var(--brand-cream); text-align: center; }
+.tf-product-video-loading-glow { position: absolute; width: 180px; height: 180px; border-radius: 999px; background: color-mix(in oklab, var(--brand-accent) 18%, transparent); filter: blur(44px); animation: tf-product-video-breathe 2.8s ease-in-out infinite; }
+.tf-product-video-loader { position: relative; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 999px; background: conic-gradient(from 20deg, transparent 0 22%, var(--brand-accent) 68%, transparent 92%); animation: tf-product-video-turn 1.7s cubic-bezier(.65,.05,.36,1) infinite; }
+.tf-product-video-loader::before { content: ""; position: absolute; inset: 2px; border-radius: inherit; background: var(--brand-dark); }
+.tf-product-video-loader::after { content: ""; position: absolute; inset: 9px; border: 1px solid color-mix(in oklab, var(--brand-accent) 30%, transparent); border-radius: inherit; }
+.tf-product-video-loader-core { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: color-mix(in oklab, var(--brand-accent) 10%, var(--brand-dark)); animation: tf-product-video-turn 1.7s cubic-bezier(.65,.05,.36,1) infinite reverse; }
+.tf-product-video-loader-core svg { width: 21px; height: 21px; color: var(--brand-accent); stroke-width: 1.5; }
+.tf-product-video-loading-copy { position: relative; display: grid; gap: 6px; }
+.tf-product-video-loading-copy strong { font-family: var(--font-display); font-size: 20px; font-weight: 500; letter-spacing: .01em; }
+.tf-product-video-loading-copy > span { color: color-mix(in oklab, var(--brand-cream) 62%, transparent); font-size: 9px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+@keyframes tf-product-video-turn { to { transform: rotate(360deg); } }
+@keyframes tf-product-video-breathe { 0%, 100% { opacity: .5; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .tf-product-video-loader, .tf-product-video-loader-core, .tf-product-video-loading-glow { animation: none; } }
 @media (min-width: 768px) { .tf-lookbook-piece:not(:first-child) { margin-inline: 24px; } .tf-showroom-invitation { padding-block: 120px; } }
 @media (max-width: 639px) {
   .tf-lookbook-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }

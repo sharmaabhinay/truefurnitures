@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { Armchair, ExternalLink } from "lucide-react";
 import { useVideoSettings } from "@/lib/use-video-settings";
 import { videoEnabled, videoId } from "@/lib/video-settings";
 import { logVisitor } from "@/lib/visitor-tracker";
@@ -8,6 +8,7 @@ import { parseVideoSource } from "@/lib/video-media";
 export function ProductVideo({ url, vertical = false, title = "Product video", productId }: { url: string; vertical?: boolean; title?: string; productId?: string }) {
   const [opened, setOpened] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
   const counted = useRef<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -22,6 +23,8 @@ export function ProductVideo({ url, vertical = false, title = "Product video", p
     // dimensions here as well and keep listening while the element is mounted.
     const clip = videoRef.current;
     if (!clip) return;
+    // A fast cache can make the clip playable before React receives canplay.
+    if (clip.readyState >= 3) setLoading(false);
     const apply = () => { if (clip.videoWidth && clip.videoHeight) setDims({ w: clip.videoWidth, h: clip.videoHeight }); };
     apply();
     clip.addEventListener("loadedmetadata", apply);
@@ -47,13 +50,14 @@ export function ProductVideo({ url, vertical = false, title = "Product video", p
   if (!enabled) return null;
   if (!source) return <p role="alert" className="text-sm text-muted-foreground">Video unavailable.</p>;
   return <div className={`space-y-2 ${vertical ? "w-full max-w-[340px]" : "w-full"}`}>
-    <div ref={containerRef} className="relative overflow-hidden rounded-md bg-muted" style={{ aspectRatio: dims ? `${dims.w} / ${dims.h}` : (vertical ? "9 / 16" : "16 / 9"), maxWidth: dims && dims.h > dims.w ? "420px" : undefined }}>
+    <div ref={containerRef} className="relative overflow-hidden rounded-md bg-muted" aria-busy={!failed && source.kind === "file" && loading} style={{ aspectRatio: dims ? `${dims.w} / ${dims.h}` : (vertical ? "9 / 16" : "16 / 9"), maxWidth: dims && dims.h > dims.w ? "420px" : undefined }}>
       {failed ? <p role="alert" className="absolute inset-0 grid place-items-center p-6 text-center text-muted-foreground">This video could not be played.</p>
-        : source.kind === "file" ? <video ref={videoRef} key={source.url} src={source.url} loop muted playsInline preload="metadata" aria-label={title} onError={() => setFailed(true)} onLoadedMetadata={(event) => {
+        : source.kind === "file" ? <><video ref={videoRef} key={source.url} src={source.url} loop muted playsInline preload="metadata" aria-label={title} onLoadStart={() => setLoading(true)} onCanPlay={() => setLoading(false)} onWaiting={(event) => { if (event.currentTarget.readyState < 3) setLoading(true); }} onError={() => { setLoading(false); setFailed(true); }} onLoadedMetadata={(event) => {
           // Fit the frame to the clip so nothing is cropped and no empty band is left around it.
           const clip = event.currentTarget;
           if (clip.videoWidth && clip.videoHeight) setDims({ w: clip.videoWidth, h: clip.videoHeight });
         }} onPlaying={() => {
+          setLoading(false);
           if (!productId || counted.current === source.url) return;
           counted.current = source.url;
           let hash = 2166136261;
@@ -61,6 +65,12 @@ export function ProductVideo({ url, vertical = false, title = "Product video", p
           window.__lovableEvents?.track?.("project.product_video_played", { product_id: productId, video_id: (hash >>> 0).toString(16), placement: vertical ? "vertical" : "product" });
           logVisitor({ type: "video_play", item: videoId(source.url), sofaId: productId, page: window.location.pathname });
         }} className="h-full w-full object-contain" />
+        {loading && <div className="tf-product-video-loading" role="status" aria-live="polite">
+          <span className="tf-product-video-loading-glow" aria-hidden="true" />
+          <span className="tf-product-video-loader" aria-hidden="true"><span className="tf-product-video-loader-core"><Armchair /></span></span>
+          <span className="tf-product-video-loading-copy"><strong>Setting the scene</strong><span>Loading your video</span></span>
+        </div>}
+        </>
         : opened ? <iframe src={source.embedUrl} title={title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => {
           if (!productId || counted.current === source.url) return;
           counted.current = source.url;
