@@ -373,7 +373,7 @@ function ProductPage() {
             <span className="text-xs text-[color:var(--brand-dark)]/50">· incl. GST</span>
           </div>
 
-          <p className="text-[color:var(--brand-dark)]/70 leading-relaxed mb-8">
+          <p className="text-center text-[color:var(--brand-dark)]/70 leading-relaxed mb-8">
             {sofa.full_description ?? sofa.description ?? sofa.tagline}
           </p>
 
