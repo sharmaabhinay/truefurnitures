@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { canonicalLink, ogUrl } from "@/lib/site-url";
 import { useFeatures } from "@/lib/brand";
@@ -52,8 +53,34 @@ const fabrics = [
 
 function Home() {
   const features = useFeatures();
+  const motionRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = motionRef.current;
+    if (!root || !("IntersectionObserver" in window)) return;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const animations: Animation[] = [];
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        if (preference.matches) continue;
+        animations.push(entry.target.animate([
+          { opacity: 0.35, transform: "translateY(18px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ], { duration: 650, easing: "cubic-bezier(.2,.8,.2,1)" }));
+      }
+    }, { threshold: 0.12 });
+    root.querySelectorAll("[data-motion-reveal]").forEach((item) => observer.observe(item));
+    const stopMotion = () => { if (preference.matches) animations.forEach((animation) => animation.cancel()); };
+    preference.addEventListener("change", stopMotion);
+    return () => {
+      observer.disconnect();
+      animations.forEach((animation) => animation.cancel());
+      preference.removeEventListener("change", stopMotion);
+    };
+  }, []);
   return (
-    <div className="tf-premium-home bg-background text-foreground">
+    <div ref={motionRef} className="tf-premium-home bg-background text-foreground">
       <SiteHeader />
 
       <PageSections page="home" sections={{
@@ -75,7 +102,7 @@ function Home() {
 
         <div className="tf-lookbook-grid">
           {featured.map((s, i) => (
-            <Link key={s.slug} to="/products/$slug" params={{ slug: s.slug }} className="tf-lookbook-piece group">
+            <Link key={s.slug} to="/products/$slug" params={{ slug: s.slug }} data-motion-reveal className="tf-lookbook-piece group">
               <div className="tf-lookbook-image bg-muted mb-6 overflow-hidden">
                 <EditableImage imageKey={`featured:${s.slug}`} src={s.image} alt={s.name} loading="lazy" width={1000} height={1200} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700" />
               </div>
@@ -135,7 +162,7 @@ function Home() {
         </>),
         materials: (<>
 <section className="tf-material-library py-16 sm:py-24 px-6 md:px-10 max-w-7xl mx-auto">
-        <div className="tf-material-heading mb-12 sm:mb-16">
+        <div data-motion-reveal className="tf-material-heading mb-12 sm:mb-16">
           <div>
             <p className="tf-atelier-eyebrow mb-4"><EditableCopy field="eyebrow" fallback="The Material Library" /></p>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display"><EditableCopy field="title" fallback={<>A finish you can feel.</>} /></h2>
@@ -144,7 +171,7 @@ function Home() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {fabrics.map((f) => (
-            <div key={f.name} className="group">
+            <div key={f.name} data-motion-reveal className="group">
               <div className="relative aspect-square overflow-hidden">
               <EditableImage imageKey={`material:${f.name.toLowerCase()}`} src={f.image} alt={`${f.name} fabric swatch`} loading="lazy" width={800} height={800} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               </div>
@@ -167,17 +194,17 @@ function Home() {
         <div className="tf-assurance-band">
           <p className="tf-atelier-eyebrow mb-8">Confidence, considered</p>
           <div className="tf-assurance-grid">
-            <div className="tf-assurance-item">
+            <div data-motion-reveal className="tf-assurance-item">
               <ShieldCheck aria-hidden="true" className="tf-assurance-icon" />
               <h3 className="tf-assurance-title">10-Year Warranty</h3>
               <p className="tf-assurance-copy">Every sofa we make carries a 10-year warranty. Ask our team what it covers before you confirm your order.</p>
             </div>
-            <div className="tf-assurance-item">
+            <div data-motion-reveal className="tf-assurance-item">
               <SwatchBook aria-hidden="true" className="tf-assurance-icon" />
               <h3 className="tf-assurance-title">Complimentary Samples</h3>
               <p className="tf-assurance-copy">Fabric and leather samples delivered to your home at no cost, so you can judge colour and texture in your own light.</p>
             </div>
-            <div className="tf-assurance-item">
+            <div data-motion-reveal className="tf-assurance-item">
               <House aria-hidden="true" className="tf-assurance-icon" />
               <h3 className="tf-assurance-title">In-Home Consultation</h3>
               <p className="tf-assurance-copy">Our team can visit to measure your space and talk through the piece, free of charge.</p>

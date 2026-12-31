@@ -168,3 +168,7 @@ Signed-in walkthrough passed all ten additions, including saved-view/pin/recent 
 - [x] Add responsive desktop/tablet/mobile preview, section design controls and draft-only AI layout proposals using the existing free Groq connection.
 - [x] Add draft validation, five focused safety tests and full signed-in verification: invalid image rejected, valid image section saved, reloaded and publicly displayed, then removed; original settings restored and temporary admin deleted. All 109 project tests pass.
 - [ ] Verify a real AI design response — blocked until a valid GROQ_API_KEY is supplied; AI proposals never auto-save.
+
+# Storefront animation polish
+- [x] Add one-time home collection/material entrances, craft disclosure animation, and tactile product fabric/button feedback; owner confirmed subtle and premium style.
+- [x] Verify phone, desktop and reduced-motion behaviour: one-time reveals, craft opening, real fabric selection feedback and centred descriptions passed with no overflow or page errors; preview build OK.

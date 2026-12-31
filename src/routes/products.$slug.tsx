@@ -387,6 +387,7 @@ function ProductPage() {
                   key={f.key}
                   onClick={() => setFabric(f.key)}
                   aria-label={f.label}
+                  aria-pressed={fabric === f.key}
                   className={`size-12 sm:size-14 shrink-0 overflow-hidden border-2 transition-transform hover:scale-105 ${fabric === f.key ? "border-[color:var(--brand-dark)]" : "border-transparent"}`}
                 >
                   {f.swatch ? (

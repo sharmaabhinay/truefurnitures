@@ -626,3 +626,36 @@ html[data-tf-visual-editor="true"] [data-editor-image] { cursor: pointer; }
 html[data-tf-visual-editor="true"] [data-page-section]:hover { outline: 1px dashed color-mix(in oklab, var(--brand-accent) 70%, transparent); outline-offset: -1px; }
 html[data-tf-visual-editor="true"] [data-editor-image]:hover { outline: 3px solid var(--brand-accent); outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { html[data-tf-visual-editor="true"] * { scroll-behavior: auto !important; } }
+
+/* Restrained storefront motion: interaction-led, never an autoplay distraction. */
+.tf-premium-home .tf-piece-discover > span,
+.tf-premium-home .tf-atelier-link > span { display: inline-block; transition: transform 240ms cubic-bezier(.2,.8,.2,1); }
+.tf-premium-home .tf-piece-discover { transition: border-color 240ms ease; }
+.tf-premium-home .tf-atelier-button { transition: transform 220ms ease, opacity 220ms ease; }
+.tf-premium-home .tf-craft-details details[open] > p { animation: tf-craft-unfold 350ms cubic-bezier(.2,.8,.2,1) both; }
+.tf-premium-home .tf-craft-details summary { transition: color 200ms ease; }
+.tf-premium-home .tf-craft-details summary:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 4px; }
+.tf-product-fabrics button { border-radius: 4px; transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease; }
+.tf-product-fabrics button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--background), 0 0 0 4px var(--brand-accent); }
+.tf-product-fabrics button:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 5px; }
+.tf-product-details > .flex > button { transition: transform 180ms ease, background-color 220ms ease; }
+.tf-product-details > .flex > button:active,
+.tf-product-fabrics button:active,
+.tf-premium-home .tf-atelier-button:active { transform: scale(.98); }
+.tf-lookbook-piece:focus-visible .tf-piece-discover > span,
+.tf-atelier-link:focus-visible > span { transform: translate(3px, -3px); }
+@media (hover: hover) {
+  .tf-lookbook-piece:hover .tf-piece-discover > span,
+  .tf-atelier-link:hover > span { transform: translate(3px, -3px); }
+  .tf-lookbook-piece:hover .tf-piece-discover { border-color: var(--brand-accent); }
+  .tf-premium-home .tf-atelier-button:hover { transform: translateY(-2px); }
+  .tf-premium-home .tf-craft-details summary:hover { color: var(--brand-accent); }
+}
+@keyframes tf-craft-unfold { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .tf-premium-home .tf-craft-details details[open] > p { animation: none; }
+  .tf-premium-home .tf-piece-discover > span, .tf-premium-home .tf-atelier-link > span,
+  .tf-premium-home .tf-atelier-button, .tf-premium-home .tf-craft-details summary,
+  .tf-product-fabrics button, .tf-product-details > .flex > button { transition: none; transform: none !important; }
+  .tf-product-details.animate-fade-up { animation: none; }
+}
