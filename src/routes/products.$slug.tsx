@@ -356,11 +356,11 @@ function ProductPage() {
         </div>
 
         {/* Details */}
-        <div className="animate-fade-up delay-100">
-          <span className="tf-chip mb-4">{sofa.tagline ?? "Signature Piece"}</span>
+        <div className="tf-product-details min-w-0 animate-fade-up delay-100">
+          <span className="tf-product-tagline tf-chip mb-4">{sofa.tagline ?? "Signature Piece"}</span>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-display mt-4 mb-4 text-balance">{sofa.name}</h1>
 
-          <div className="flex items-baseline gap-3 mb-6">
+          <div className="tf-product-price flex items-baseline gap-3 mb-6">
             {sale ? (
               <>
                 <span className="text-3xl font-display">{formatINR(configuredPrice)}</span>
@@ -373,21 +373,21 @@ function ProductPage() {
             <span className="text-xs text-[color:var(--brand-dark)]/50">· incl. GST</span>
           </div>
 
-          <p className="text-center text-[color:var(--brand-dark)]/70 leading-relaxed mb-8">
+          <p className="tf-product-description text-center text-[color:var(--brand-dark)]/70 leading-relaxed mb-8">
             {sofa.full_description ?? sofa.description ?? sofa.tagline}
           </p>
 
           {/* Fabric picker */}
           <AiTool key={sofa.slug} task="question" label="Ask AI about this sofa" slug={sofa.slug} />
-          <div className="mb-8">
+          <div className="tf-product-fabrics mb-8">
             <p className="text-[10px] font-black uppercase tracking-widest mb-3">Choose Fabric</p>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               {fabricOptions.map((f) => (
                 <button
                   key={f.key}
                   onClick={() => setFabric(f.key)}
                   aria-label={f.label}
-                  className={`size-12 sm:size-14 overflow-hidden border-2 transition-transform hover:scale-105 ${fabric === f.key ? "border-[color:var(--brand-dark)]" : "border-transparent"}`}
+                  className={`size-12 sm:size-14 shrink-0 overflow-hidden border-2 transition-transform hover:scale-105 ${fabric === f.key ? "border-[color:var(--brand-dark)]" : "border-transparent"}`}
                 >
                   {f.swatch ? (
                     <img src={f.swatch} alt={f.label} className="w-full h-full object-cover" />
@@ -496,7 +496,7 @@ function ProductPage() {
           )}
 
           {/* Specs */}
-          <div className="border-t border-[color:var(--brand-dark)]/10 pt-6 space-y-4 text-sm">
+          <div className="tf-product-specs border-t border-[color:var(--brand-dark)]/10 pt-6 space-y-4 text-sm">
             {specRows.map((row) => (
               <div key={`${row.key}-${row.val}`} className="grid grid-cols-3 gap-3">
                 <span className="text-[10px] font-black uppercase tracking-widest text-[color:var(--brand-dark)]/50">{row.key}</span>

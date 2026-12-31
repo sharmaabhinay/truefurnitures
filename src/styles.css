@@ -576,6 +576,22 @@ button:disabled { cursor: not-allowed; }
 .tf-product-assurance { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
 .tf-product-assurance svg { width: 15px; height: 15px; color: var(--brand-accent); flex-shrink: 0; }
 
+/* Mobile product details share a centre line while specifications remain easy to scan. */
+@media (max-width: 639px) {
+  .tf-product-details > .tf-product-tagline { display: table; margin: 0 auto 16px; max-width: 100%; text-align: center; white-space: normal; }
+  .tf-product-details > h1 { text-align: center; overflow-wrap: anywhere; }
+  .tf-product-price { justify-content: center; flex-wrap: wrap; gap: 6px 12px; }
+  .tf-product-price > span { white-space: nowrap; }
+  .tf-product-description { max-width: 38ch; margin-inline: auto; font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
+  .tf-product-fabrics { text-align: center; padding-top: 8px; }
+  .tf-product-fabrics > div { justify-content: center; }
+  .tf-product-specs > div { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+  .tf-product-specs > div > span:last-child { grid-column: auto; text-align: right; overflow-wrap: anywhere; }
+  .tf-product-details .tf-product-assurances { display: grid; gap: 14px; margin-top: 24px; padding-top: 24px; }
+  .tf-product-details .tf-product-assurance { align-items: flex-start; line-height: 1.6; }
+  .tf-product-details .tf-product-assurance svg { margin-top: 2px; }
+}
+
 /* Product film loading: a quiet, gilded pause before the footage begins. */
 .tf-product-video-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 18px; overflow: hidden; padding: 24px; pointer-events: none; background: radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--brand-accent) 13%, transparent), transparent 42%), var(--brand-dark); color: var(--brand-cream); text-align: center; }
 .tf-product-video-loading-glow { position: absolute; width: 180px; height: 180px; border-radius: 999px; background: color-mix(in oklab, var(--brand-accent) 18%, transparent); filter: blur(44px); animation: tf-product-video-breathe 2.8s ease-in-out infinite; }
