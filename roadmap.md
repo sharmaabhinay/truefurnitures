@@ -1,3 +1,7 @@
+# Customer request email alerts
+- [x] Add typed swatch/consultation requests, preserve saved admin enquiries and send owner alerts after saving.
+- [x] Seven request-alert rules and all 183 project tests pass; real contact submission and mobile choice/validation pass. One owner email has a confirmed sent event; saved combined request verified and only the test enquiry deleted.
+
 # Premium storefront refresh
 - [x] Refine the collection lookbook, material presentation, craftsmanship story and showroom invitation; retained existing photographs, prices and CMS arrangements.
 - [x] Verify material enquiry and appointment navigation, craft disclosures and phone/desktop layout with reduced motion; 176 tests pass and preview build OK.
