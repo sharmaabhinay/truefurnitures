@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useBrand } from "@/lib/brand";
 import heroSofa from "@/assets/hero-sofa.jpg";
@@ -59,6 +60,19 @@ const slides = [
 
 export function HeroCarousel() {
   const [i, setI] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
+  const selectSlide = (index: number) => {
+    setPlaying(false);
+    setI((index + slides.length) % slides.length);
+  };
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPlaying(!reduced.matches);
+    const update = () => { if (reduced.matches) setPlaying(false); };
+    reduced.addEventListener("change", update);
+    return () => reduced.removeEventListener("change", update);
+  }, []);
   const brand = useBrand();
   const { section, image, imageAlt } = usePageSectionContent();
   const videoSettings = useVideoSettings();
@@ -75,11 +89,11 @@ export function HeroCarousel() {
   const configuredVideo = selectHeroVideo(settings, screen, brand);
   useEffect(() => {
     // Keep the demo and its retry button mounted until the visitor chooses another slide.
-    if (i === 3) return;
+    if (!playing || i === 3) return;
     if (window.parent !== window && new URLSearchParams(window.location.search).get("sectionPreview") === "1") return;
     const t = setTimeout(() => setI((v) => (v + 1) % slides.length), 6500);
     return () => clearTimeout(t);
-  }, [i]);
+  }, [i, playing]);
   const selectedVideo = heroSlideVideo(i, configuredVideo, showcaseVideo.url);
   const video = videoEnabled(settings, selectedVideo) ? selectedVideo : "";
   const base = slides[i] ?? slides[0];
@@ -102,7 +116,17 @@ export function HeroCarousel() {
   const href = override?.buttonUrl || ("params" in original && original.params ? `/products/${original.params.slug}` : "/design");
 
   return (
-    <section className={`relative flex ${i === 3 ? "min-h-[calc(100svh-72px)] md:min-h-[92vh] flex-col md:flex-row pb-14 md:pb-0" : "min-h-[92vh]"} items-center overflow-hidden bg-[color:var(--brand-cream)]`}>
+    <section aria-label="Featured furniture" aria-roledescription="carousel" style={{ touchAction: "pan-y" }} onPointerDown={(event) => {
+      if (event.pointerType === "mouse" || (event.target instanceof Element && event.target.closest("a, button, video"))) return;
+      gesture.current = { x: event.clientX, y: event.clientY };
+    }} onPointerCancel={() => { gesture.current = null; }} onPointerUp={(event) => {
+      const start = gesture.current;
+      gesture.current = null;
+      if (!start) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) selectSlide(i + (dx < 0 ? 1 : -1));
+    }} className={`relative flex ${i === 3 ? "min-h-[calc(100svh-72px)] md:min-h-[92vh] flex-col md:flex-row pb-24 md:pb-0" : "min-h-[92vh]"} items-center overflow-hidden bg-[color:var(--brand-cream)]`}>
       {/* background image */}
       <div key={i} className="absolute inset-0">
         {video && i !== 3 ? (parseVideoSource(video)?.kind === "file" ? <HeroVideo key={video} url={video} poster={s.image} /> : <ProductVideo key={video} url={video} title="Homepage sofa video" productId="homepage" />) : <EditableImage imageKey={`hero:${i}`} data-editor-priority src={s.image} alt={override?.alt ?? imageAlt(`hero:${i}`, "")} aria-hidden fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover animate-kenburns" />}
@@ -136,7 +160,8 @@ export function HeroCarousel() {
       </div>}
 
       {/* dots */}
-      <div className="absolute bottom-6 sm:bottom-10 left-6 md:left-20 z-10 flex gap-2">
+      <div className="absolute bottom-4 sm:bottom-6 left-6 md:left-20 z-20 flex items-center rounded-full bg-background/90 text-foreground shadow-sm">
+        <Button type="button" variant="ghost" aria-label="Previous slide" onClick={() => selectSlide(i - 1)} className="h-11 w-11 rounded-full p-0"><ChevronLeft aria-hidden="true" /></Button>
         {slides.map((_, idx) => (
           <Button
             type="button"
@@ -144,10 +169,15 @@ export function HeroCarousel() {
             key={idx}
             aria-label={`Slide ${idx + 1}`}
             aria-current={i === idx ? "true" : undefined}
-            onClick={() => setI(idx)}
-            className={`h-1 min-h-0 rounded-none p-0 transition-all ${i === idx ? "w-10 bg-[color:var(--brand-dark)]" : "w-5 bg-[color:var(--brand-dark)]/25"}`}
-          />
+            onClick={() => selectSlide(idx)}
+            className="h-11 w-11 rounded-full p-0"
+          ><span aria-hidden="true" className={`h-1 rounded-full transition-all motion-reduce:transition-none ${i === idx ? "w-7 bg-primary" : "w-3 bg-foreground/30"}`} /></Button>
         ))}
+        <Button type="button" variant="ghost" aria-label="Next slide" onClick={() => selectSlide(i + 1)} className="h-11 w-11 rounded-full p-0"><ChevronRight aria-hidden="true" /></Button>
+        <Button type="button" variant="ghost" aria-label={playing && i !== 3 ? "Pause slideshow" : "Play slideshow"} onClick={() => {
+          if (i === 3) { setI(0); setPlaying(true); }
+          else setPlaying(!playing);
+        }} className="h-11 w-11 rounded-full p-0">{playing && i !== 3 ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}</Button>
       </div>
     </section>
   );
